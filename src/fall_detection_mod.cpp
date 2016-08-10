@@ -9,6 +9,7 @@
 #include <opencv2/imgproc/imgproc.hpp>
 #include <opencv2/highgui/highgui.hpp>
 
+/* This is contact sensor bug fixing branch */
 fall_detection_mod::fall_detection_mod(Model model0)
 {
     rob_mod = model0;
