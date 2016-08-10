@@ -1,0 +1,2 @@
+#!/bin/sh
+rostopic echo -p /bigman/fall_data > Homing_scn8.rtp

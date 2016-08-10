@@ -1,0 +1,4 @@
+<launch>
+ <node name="fall_detection_node" pkg="fall_detection" type="fall_detection_node" output="screen"/>
+ <!--node name="list" pkg="fall_detection" type="list.sh"/-->
+</launch>

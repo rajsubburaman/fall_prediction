@@ -1,0 +1,95 @@
+Scenario 1:
+Pushstruct :- -x -1.0
+Scenario 2:
+Pushstruct :- -y -1.2 -Y 1.5708
+Scenario 3:
+Pushstruct :- -x 1.4 -Y 3.14159
+Scenario 4:
+Pushstruct :- -y 1.2 -Y -1.5708
+Scenario 5:
+Pushstruct :- -x 0.15 -y 1.2 -Y 1.5708
+
+Different Pushing angle scenarios (Quadrant 14)
+Scenario 2:
+Pushstruct :- -x -1.3787 -y 0.2431 -Y -0.1745
+Scenario 3:
+Pushstruct :- -x -1.3156 -y 0.4788 -Y -0.3491
+Scenario 4:
+Pushstruct :- -x -1.2124 -y 0.7000 -Y -0.5236
+Scenario 5:
+Pushstruct :- -x -1.0725 -y 0.8999 -Y -0.6981
+Scenario 6:
+Pushstruct :- -x -0.8999 -y 1.0725 -Y -0.8727
+Scenario 7:
+Pushstruct :- -x -0.7000 -y 1.2124 -Y -1.0472
+Scenario 8:
+Pushstruct :- -x -0.4788 -y 1.3156 -Y -1.2217
+Scenario 9:
+Pushstruct :- -x -0.2431 -y 1.3787 -Y -1.3963
+Scenario 10:
+Pushstruct :- -x -0.0 -y 1.4 -Y -1.5708
+
+Different Pushing angle scenarios (Quadrant 43)
+Scenario 11:
+Pushstruct :- -x 0.2431 -y 1.3787 -Y -1.7453 (Problem with 0.9h case)
+Scenario 12:
+Pushstruct :- -x 0.4788 -y 1.3156 -Y -1.9199 (Problem with 1.1h 1000N case)
+Scenario 13:
+Pushstruct :- -x 0.7000 -y 1.2124 -Y -2.0944
+Scenario 14:
+Pushstruct :- -x 0.8999 -y 1.0725 -Y -2.2689
+Scenario 15:
+Pushstruct :- -x 1.0725 -y 0.8999 -Y -2.4435
+Scenario 16:
+Pushstruct :- -x 1.2124 -y 0.7000 -Y -2.6180
+Scenario 17:
+Pushstruct :- -x 1.3156 -y 0.4788 -Y -2.7925
+Scenario 18:
+Pushstruct :- -x 1.3787 -y 0.2431 -Y -2.9671
+Scenario 19:
+Pushstruct :- -x 1.4 -y 0.0 -Y -3.1416
+
+Different Pushing angle scenarios (Quadrant 32)
+Scenario 20:
+Pushstruct :- -x 1.3787 -y -0.2431 -Y -3.3161
+Scenario 21:
+Pushstruct :- -x 1.3156 -y -0.4788 -Y -3.4907
+Scenario 22:
+Pushstruct :- -x 1.2124 -y -0.7000 -Y -3.6652
+Scenario 23:
+Pushstruct :- -x 1.0725 -y -0.8999 -Y -3.8397
+Scenario 24:
+Pushstruct :- -x 0.8999 -y -1.0725 -Y -4.0143
+Scenario 25:
+Pushstruct :- -x 0.7000 -y -1.2124 -Y -4.1888
+Scenario 26:
+Pushstruct :- -x 0.4788 -y -1.3156 -Y -4.3633
+Scenario 27:
+Pushstruct :- -x 0.2431 -y -1.3787 -Y -4.5379
+Scenario 28:
+Pushstruct :- -x 0.0 -y -1.4 -Y -4.7124
+
+Different Pushing angle scenarios (Quadrant 21)
+Scenario 29:
+Pushstruct :- -x -0.2431 -y -1.3787 -Y -4.8869
+Scenario 30:
+Pushstruct :- -x -0.4788 -y -1.3156 -Y -5.0615
+Scenario 31:
+Pushstruct :- -x -0.7000 -y -1.2124 -Y -5.2360
+Scenario 32:
+Pushstruct :- -x -0.8999 -y -1.0725 -Y -5.4105
+Scenario 33:
+Pushstruct :- -x -1.0725 -y -0.8999 -Y -5.5851
+Scenario 34:
+Pushstruct :- -x -1.2124 -y -0.7000 -Y -5.7596
+Scenario 35:
+Pushstruct :- -x -1.3156 -y -0.4788 -Y -5.9341
+Scenario 36:
+Pushstruct :- -x -1.3787 -y -0.2431 -Y -6.1087
+Scenario 37:
+Pushstruct :- -x -1.4 -y -0.0 -Y -6.2832
+
+tempV1: 1 0 1 0 1 0 1 1 0 1 1 1
+tempV2: 0 0 0 0 0 0 0 0 0 0 1 1
+tempV: 10
+
