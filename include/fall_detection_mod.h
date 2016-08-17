@@ -116,6 +116,7 @@ private:
     std::vector<VectorXi> con_statePos;
     std::vector<double> Max_fall_indicator;
     std::vector<double> Min_fall_indicator;
+    std::vector<double> rob_ftArea;
     std::vector<double> F_ind;
     std::vector<Vector3d> Pforce_mag;
     std::vector<double> Pf_set;

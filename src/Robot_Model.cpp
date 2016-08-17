@@ -828,8 +828,8 @@ void Robot_Model::Get_SupPolygon(const MatrixXd &lft_supPolyg, const MatrixXd &r
     tempMat.col(1).maxCoeff(&matInd);
     supPolyg_V.push_back(tempMat.row(matInd));
 
-    //std::cout<<"right foot support polygon:"<<std::endl;
-    //std::cout<<rft_supPolyg<<std::endl;
+    std::cout<<"right foot support polygon:"<<std::endl;
+    std::cout<<rft_supPolyg<<std::endl;
 
 
     xmax = lft_supPolyg.col(0).maxCoeff(&matInd);
