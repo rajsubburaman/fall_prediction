@@ -33,12 +33,36 @@ void fall_detection_mod::Init()
     init_Pubs();
     init_Srvs();
     set_thresholds();
-    /*double total_mass;
+    /*VectorXd x(20);
+    x <<0.1885,0.1596,0.1058,	0.0584,	0.1885,	0.1886,	0.0935,	0.0669,	0.0449,	0.0255,	-0.1304,
+        0.0686,	0.0960,	0.0960,	0.1318,	0.1837,	0.1897,	0.1064,	0.1608,	0.1896;
+    VectorXd y(20);
+    y <<0.2727,	0.2727,	0.2726,	0.2726,	0.2287,	0.1127,	0.1126,	0.1126,	0.1126,	0.1126,	-0.2723,
+        -0.1128,-0.1129,-0.1129,-0.1130,-0.1132,-0.2281,-0.2730,-0.2731,-0.2732;
+    std::cout<<"No problem until here"<<std::endl;
+    VectorXd z(20);
+    z.setConstant(20,0.345);
+
+    MatrixXd leftX = MatrixXd::Zero(10,3);
+    leftX.col(0) = x.head(10);
+    leftX.col(1) = y.head(10);
+    leftX.col(2) = z.head(10);
+    MatrixXd rightX = MatrixXd::Zero(10,3);
+    rightX.col(0) = x.tail(10);
+    rightX.col(1) = y.tail(10);
+    rightX.col(2) = z.tail(10);
+    MatrixXd check_Polyg;
+    robot1->Get_SupPolygon2(leftX,rightX,check_Polyg);
+    std::cout<<"Support Polygon: "<<std::endl;
+    std::cout<<check_Polyg<<std::endl;*/
+
+    double total_mass;
     Vector3d CoG(0.0,0.0,0.0);
-    Q(8) = -0.28; Q(9) = 0.53; Q(10) = -0.28; Q(14) = -0.28; Q(15) = 0.53; Q(16) = -0.28;
+    /*Q(8) = -0.28; Q(9) = 0.53; Q(10) = -0.28; Q(14) = -0.28; Q(15) = 0.53; Q(16) = -0.28;
     Q(22) = 0.09; Q(23) = 0.28; Q(24)= -1.05; Q(25)= -1.52; Q(27) = 1.23;
-    Q(31) = -0.12; Q(32)= -0.26; Q(33)= -1.05; Q(34)= 1.52; Q(36) = -1.22;
-    robot1->Get_COG(Q,Qd,total_mass,CoG);*/
+    Q(31) = -0.12; Q(32)= -0.26; Q(33)= -1.05; Q(34)= 1.52; Q(36) = -1.22;*/
+    robot1->Get_COG(Q,Qd,total_mass,CoG);
+    std::cout<<"Robot's static CoG: "<<CoG<<std::endl;
     //senData_filt->FiltCheck();
 }
 
@@ -85,7 +109,7 @@ void fall_detection_mod::init_Param()
     cg_wt = 0.0;//0.175;
     zmp_wt = 0.0;//0.05;
     imu_wt = 0.0;//0.125;
-    con_wt = 1.0;//0.4;
+    con_wt = 0.0;//0.4;
     vis_wt = 0.0;//0.25; // 0.3, 0.1, 0.3, 0.3
 
     threshold_set = 0;
@@ -139,6 +163,7 @@ void fall_detection_mod::init_Pubs()
     pub1 = n.advertise<fall_detection::fallState>("bigman/fall_data",1);
     pub2 = n.advertise<std_msgs::Float64>("pushstruct/joint1_position_controller/command",1);
     pub3 = n.advertise<std_msgs::Float64>("pushstruct/joint2_position_controller/command",1);
+    rviz_pub = n.advertise<custom_msg::RvizMarkersSep>("bigman/rviz_data",1);
 
     larm_1 = n.advertise<std_msgs::Float64>("bigman/LShSag_position_controller/command",1);
     larm_2 = n.advertise<std_msgs::Float64>("bigman/LShLat_position_controller/command",1);
@@ -1628,6 +1653,12 @@ void fall_detection_mod::capture_point()
     std::cout<<"gravity: "<<-rob_mod.gravity(2)<<std::endl;
     std::cout<<"Robot raw velocity: "<<temp.transpose()<<std::endl;
     std::cout<<"Capture point computed: "<<Capture_point.transpose()<<std::endl;
+
+    rvizD.CapPoint.clear();
+    for(unsigned int i=0;i<3;i++)
+    {
+        rvizD.CapPoint.push_back(Capture_point(i));
+    }
 }
 
 // Extract the data from the gazebo_msgs and store in respective vectors
@@ -1712,9 +1743,11 @@ void fall_detection_mod::Extract_data()
         fallData.velocity.clear();
         fallData.acceleration.clear();
         fallData.zmp.clear();
+        rvizD.CoG.clear();
         for(unsigned int i=0; i<3; i++)
         {
-            fallData.position.push_back(robCOM[i]);
+            fallData.position.push_back(robCOM[i]);           
+            rvizD.CoG.push_back(robCOM[i]);           
             fallData.velocity.push_back(CoG_vel[i]);
             fallData.acceleration.push_back(CoG_Acc[i]);
             fallData.zmp.push_back(rob_ZMP[i]);
@@ -1875,15 +1908,16 @@ void fall_detection_mod::Extract_data()
         std::cout<<"No. of contact states (Left): "<<sen_LCon.states.size()<<std::endl;
         std::cout<<"Contact Points at each state: "<<cPos.transpose()<<std::endl;
 
-        LfootCon = sen_LCon.states[maxCon];
+       // LfootCon = sen_LCon.states[maxCon];
+        //cPos = LfootCon.contact_positions.size();
         geometry_msgs::Vector3 tempF, tempP, tempN;
         geometry_msgs::Wrench tempW;
         Vector3d EtempF; Vector3d EtempP; Vector3d EtempN;
         std::string tempNam;
         unsigned int nCon;
-        for(unsigned int k=0; k<cPos.size();k++)
-        {
-            LfootCon = sen_LCon.states[k];
+        //for(unsigned int k=0; k<cPos.size();k++)
+        //{
+            LfootCon = sen_LCon.states[maxCon];
             nCon = LfootCon.depths.size();
             for(unsigned int j=0;j<nCon;j++)
             {
@@ -1912,7 +1946,7 @@ void fall_detection_mod::Extract_data()
                 tempNam = LfootCon.collision1_name;
                 LfCon.Name.push_back(tempNam);
             }
-        }
+       // }
 
         /*for(unsigned int k=0; k<nCon; k++)
         {
@@ -1952,7 +1986,7 @@ void fall_detection_mod::Extract_data()
     else
     {
         lft_Area = 0.0;
-        std::cout<<"No contacts received from the simulator !!!"<<std::endl;
+        std::cout<<"No contacts received from the simulator (Left foot) !!!"<<std::endl;
     }
 
     Vector3d temp_Rftpos(0.0,0.0,0.0);
@@ -1979,9 +2013,9 @@ void fall_detection_mod::Extract_data()
         std::string tempNam;
 
         unsigned int nCon;
-        for(unsigned int k=0; k<cPos.size();k++)
-        {
-            RfootCon = sen_RCon.states[k];
+        //for(unsigned int k=0; k<cPos.size();k++)
+        //{
+            RfootCon = sen_RCon.states[maxCon];
             nCon = RfootCon.depths.size();
             for(unsigned int j=0;j<nCon;j++)
             {
@@ -2003,10 +2037,11 @@ void fall_detection_mod::Extract_data()
                 EtempN[0]=tempN.x; EtempN[1]=tempN.y; EtempN[2]=tempN.z;
                 RfCon.Normal.push_back(EtempN);
 
-                tempNam = RfootCon.collision1_name;
+                tempNam = RfootCon.collision1_name[j];
+                std::cout<<"Colliding object: "<<tempNam<<std::endl;
                 RfCon.Name.push_back(tempNam);
             }
-        }
+      // }
 
         /*for(unsigned int k=0; k<nCon; k++)
         {
@@ -2046,9 +2081,10 @@ void fall_detection_mod::Extract_data()
     else
     {
         rft_Area =0.0;
-        //std::cout<<"No contacts received from the simulator !!!"<<std::endl;
+        std::cout<<"No contacts received from the simulator (Right foot) !!!"<<std::endl;
     }
-    if((lft_SupPolygon.rows()>=1)&&(rft_SupPolygon.rows()>=1))
+
+    /*if((lft_SupPolygon.rows()>=1)&&(rft_SupPolygon.rows()>=1))
     {
         //robot1->Get_SupPolygon(lft_SupPolygon,rft_SupPolygon,rob_SupPolygon);
         rob_SupPolygon = MatrixXd::Zero((lft_SupPolygon.rows()+rft_SupPolygon.rows()),3);
@@ -2063,6 +2099,20 @@ void fall_detection_mod::Extract_data()
             rob_SupPolygon = MatrixXd::Zero((lft_SupPolygon.rows()),3);
         else if(rft_SupPolygon.rows()>=1)
             rob_SupPolygon = MatrixXd::Zero((rft_SupPolygon.rows()),3);
+    }*/
+     rvizD.SupPolyg.clear();
+    if((lft_SupPolygon.rows()>=1)||(rft_SupPolygon.rows()>=1))
+    {
+    robot1->Get_SupPolygon2(lft_SupPolygon,rft_SupPolygon,rob_SupPolygon);
+    for(unsigned int i=0;i<rob_SupPolygon.rows();i++)
+    {
+        for(unsigned int j=0;j<rob_SupPolygon.cols();j++)
+        {
+            rvizD.SupPolyg.push_back(rob_SupPolygon(i,j));
+        }
+    }
+    std::cout<<"Robot's complete support polygon:"<<std::endl;
+    std::cout<<rob_SupPolygon<<std::endl;
     }
 
     //std::cout<<"No problem with get suppolygon module also"<<std::endl;
@@ -2454,14 +2504,22 @@ void fall_detection_mod::Filter_data()
         capture_point();
 
         double trigger = 0.0;
-        for (unsigned int i=0; i<2; i++)
-        {
-            trigger = trigger + normalize_data(Capture_point[i],Lf_conPos_Uthres[i],Rf_conPos_Lthres[i]);
+        //for (unsigned int i=0; i<2; i++)
+        //{
+            bool out_polyg = robot1->supPolyg_filter(rob_SupPolygon,robCOM);
+            if (out_polyg==1)
+                trigger = 1;
+            else
+                trigger = 0;
+            //trigger = trigger + normalize_data(Capture_point[i],Lf_conPos_Uthres[i],Rf_conPos_Lthres[i]);
             //trigger = trigger + normalize_data(Capture_point[i],Rf_conPos_Uthres[i],Rf_conPos_Lthres[i]);
-        }
+        //}
         std::cout<<"Rf_conPos_Lthres: "<<Rf_conPos_Lthres.transpose()<<std::endl;
         std::cout<<"Lf_conPos_Uthres: "<<Lf_conPos_Uthres.transpose()<<std::endl;
 
+        rvizD.CoG[2] = rob_SupPolygon.col(2).minCoeff();
+        rvizD.CapPoint[2] = rob_SupPolygon.col(2).minCoeff();
+        rviz_pub.publish(rvizD);
 
         /*------------------------------------------------ Optical Flow Data Filtering -------------------------------------*/
         filter_dataV(rob_unfiltData.ufilt_opt_flow,h_frate_of,m_frate_of,rob_filtData.filt_opt_flow);
@@ -2515,13 +2573,8 @@ void fall_detection_mod::Filter_data()
         std::cout<<"tempV: "<<tempV.sum()<<std::endl;
 
 
-        /*std::cout<<"Lfoot contact thresholds (upper): "<<Lf_conPos_Uthres.transpose()<<std::endl;
-        std::cout<<"Lfoot contact thresholds (lower): "<<Lf_conPos_Lthres.transpose()<<std::endl;
-        std::cout<<"Rfoot contact thresholds (upper): "<<Rf_conPos_Uthres.transpose()<<std::endl;
-        std::cout<<"Rfoot contact thresholds (lower): "<<Rf_conPos_Lthres.transpose()<<std::endl;*/
-
-        fallData.FallIndicator = normIndiv_ind(tempV1, tempV2);
-        //fallData.FallIndicator = trigger;
+        //fallData.FallIndicator = normIndiv_ind(tempV1, tempV2);
+        fallData.FallIndicator = trigger;
         if((fallData.FallIndicator>=0.8)||(F_ind.size()>1))
             F_ind.push_back(fallData.FallIndicator);
         Max_fall_indicator.clear();
@@ -2553,7 +2606,7 @@ void fall_detection_mod::Publish_data()
 
     std::cout<<"Fall Indicator: "<<fallData.FallIndicator<<std::endl;
     unsigned int _Lfoot_Ocon = 0, _Rfoot_Ocon = 0;
-    int mon_size = 1;
+    int mon_size = 5;
     if(F_ind.size()>=mon_size)
     {
         VectorXd temp = VectorXd::Zero(F_ind.size());
@@ -2580,7 +2633,7 @@ void fall_detection_mod::Publish_data()
     std::cout<<"ind mean: "<<ind_mean<<std::endl;
 
 
-    if((fallData.FallIndicator >=0.8)&&(ind_mean>=0.8)&&(_Lfoot_Ocon==1)&&(_Rfoot_Ocon==1)
+    if((fallData.FallIndicator >=1)&&(ind_mean>=1)&&(_Lfoot_Ocon==1)&&(_Rfoot_Ocon==1)
             &&(threshold_set==1)&&((ext_Lft_con>=Mcon)||(ext_Rft_con>=Mcon)))//&&(Rft_force_mon==1)&&(Lft_force_mon==1)) //For scenario 2 set it to >10, For scenario 1 & 3 set it to >=9 or >10, For scenario 4 >12
     {
         ind_mean = 0.0;

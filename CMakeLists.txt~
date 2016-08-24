@@ -58,7 +58,8 @@ find_package(OpenCV REQUIRED)
  add_message_files(
    FILES
    fallState.msg
-   MultiArray.msg   
+   MultiArray.msg
+   RvizMarkers.msg   
  )
 
 ## Generate services in the 'srv' folder
@@ -133,7 +134,8 @@ add_executable(fall_detection_node src/fall_detection_node.cpp src/fall_detectio
 target_link_libraries(fall_detection_node ${catkin_LIBRARIES}
         ${RBDL_LIBRARY}
 	${RBDL_URDFReader_LIBRARY}
-	${URDF_LIBRARIES})
+	${URDF_LIBRARIES}
+        ${OpenCV_LIBRARIES})
 add_dependencies(fall_detection_node fall_detection_generate_messages_cpp)
 #add_dependencies(fall_detection )
 ## Declare a C++ library

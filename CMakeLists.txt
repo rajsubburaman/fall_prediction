@@ -14,6 +14,7 @@ find_package(catkin REQUIRED
   sensor_msgs
   cv_bridge
   image_transport
+  custom_msg
 )
 
 find_package(RBDL COMPONENTS URDFReader REQUIRED)
@@ -58,7 +59,8 @@ find_package(OpenCV REQUIRED)
  add_message_files(
    FILES
    fallState.msg
-   MultiArray.msg   
+   MultiArray.msg
+   RvizMarkers.msg   
  )
 
 ## Generate services in the 'srv' folder

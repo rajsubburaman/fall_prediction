@@ -45,7 +45,9 @@
 #include <geometry_msgs/Pose.h>
 #include <geometry_msgs/Twist.h>
 #include <fall_detection/fallState.h>
+#include <fall_detection/RvizMarkers.h>
 #include <fall_detection/MultiArray.h>
+#include <custom_msg/RvizMarkersSep.h>
 
 using namespace RigidBodyDynamics;
 using namespace Eigen;
@@ -63,7 +65,7 @@ private:
     ros::Subscriber sub1, sub2, sub3, sub4, sub5, sub6, sub7, sub8, sub9;
 
     // Publishers
-    ros::Publisher pub1, pub2, pub3;
+    ros::Publisher pub1, pub2, pub3, rviz_pub;
     ros::Publisher larm_1, larm_2, larm_3, larm_4, larm_5, larm_6, larm_7,
                    rarm_1, rarm_2, rarm_3, rarm_4, rarm_5, rarm_6, rarm_7,
                    lleg_1, lleg_2, lleg_3, lleg_4, lleg_5, lleg_6,
@@ -216,6 +218,8 @@ private:
                max_thres2, min_thres2, max_thres3, min_thres3,
                max_thres4, min_thres4;
     fall_detection::fallState fallData;
+    fall_detection::RvizMarkers rvizData;
+    custom_msg::RvizMarkersSep rvizD;
 
 public:
 
