@@ -1,17 +1,17 @@
 #!/bin/sh
 (xterm -hold -e roscore)&
 sleep 2;
-echo "Checking for bigman launch ..."
-v1=$(rosnode list | grep -w "bigman" | cut -d"/" -f2)
-if [ "$v1" = "bigman" ]; then
-   echo "bigman launched successfully !"
-else
-   (echo "Waiting for bigman launch ..."; sleep 5);
-   while [ "$v1" != "bigman" ]; do
-   v1=$(rosnode list | grep -w "bigman" | cut -d"/" -f2)
-   done
-   echo "bigman launched successfully !"
-fi
+#echo "Checking for bigman launch ..."
+#v1=$(rosnode list | grep -w "bigman" | cut -d"/" -f2)
+#if [ "$v1" = "bigman" ]; then
+#   echo "bigman launched successfully !"
+#else
+#   (echo "Waiting for bigman launch ..."; sleep 5);
+#   while [ "$v1" != "bigman" ]; do
+#   v1=$(rosnode list | grep -w "bigman" | cut -d"/" -f2)
+#   done
+#   echo "bigman launched successfully !"
+#fi
 #echo "Checking for pushstruct launch ..."
 #v2=$(rosnode list | grep -w "pushstruct" | cut -d"/" -f2)
 #if [ "$v2" = "pushstruct" ]; then

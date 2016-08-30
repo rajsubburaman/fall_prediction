@@ -41,7 +41,8 @@
 #include "kdl_conversions/kdl_msg.h" //backwards compatability for deprecated methods
 #include "tf/transform_datatypes.h"
 #include "kdl/frames.hpp"
-
+#include <iterator>
+#include <random>
 #include <geometry_msgs/Pose.h>
 #include <geometry_msgs/Twist.h>
 #include <fall_detection/fallState.h>
@@ -102,6 +103,7 @@ private:
     MatrixXd lft_SupPolygon, rft_SupPolygon, rob_SupPolygon;    
     MatrixXd norm_mat, thres_mat;
 
+
     std::vector<Vector3d> link_vel;
     std::vector<VectorXd> lft_Force;
     std::vector<MatrixXd> lft_senBlks;
@@ -120,6 +122,7 @@ private:
     std::vector<double> Min_fall_indicator;
     std::vector<double> rob_ftArea;
     std::vector<double> F_ind;
+    std::vector<Vector3d>  vel_d;
     std::vector<Vector3d> Pforce_mag;
     std::vector<double> Pf_set;
     std::ofstream outfile;
@@ -132,7 +135,7 @@ private:
     double tol, con_ratio;
     double ros_time, fpred_time, fdetect_time;
     unsigned int monitor_bwidth, retract_ram;
-    unsigned int dataCount, threshold_set, dist_dir;
+    unsigned int dataCount, vel_dcount, threshold_set, dist_dir;
     unsigned int Rft_force_mon, Lft_force_mon, ext_Lft_con, ext_Rft_con, Mcon;
 
     unsigned int fcount;
@@ -251,6 +254,8 @@ public:
       void thres_mat_struct(VectorXd &dat_vec, const char *thres_type);
       void motion_vec(Vector4d &v_angle);
       void recal_threshold(Vector4d &v_angle);
+      void det_montime();
+      double normalize_vel(const double &inst_val,const double &max_val, const double &min_val);
       double normalize_data(const double &inst_val, const double &max_val, const double &min_val);
       double normalize_data2(const double &inst_val2, const double &max_val2, const double &min_val2);
       double normalize_ind(const double &IMU_ind, const double &CON_ind, const double &maxIMU_ind, const double &maxCON_ind);
@@ -259,6 +264,7 @@ public:
       void filter_dataV(const std::vector<double> &_sen_data,const double &_h_w, const double &_m_w, VectorXd &fdat_vec);
       VectorXd gradient(const VectorXd &filt_data);
       void Get_threshold(const char *filename, std::string &thres_type);
+      void add_noise(Vector3d &data, const double &mean, const double &std_dev);
       void Set_fallindV2(const Vector3d &inst_vec,const std::vector<double> &Ulmt_vec,
                          const std::vector<double> &Llmt_vec, const unsigned int vsize, const char *RelOp);
       void Set_fallindD(const double &inst_val, const double &lmt_val, const char *RelOp);

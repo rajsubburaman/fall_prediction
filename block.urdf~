@@ -1,0 +1,109 @@
+<?xml version="1.0" ?>
+<robot name="bigman" xmlns:xacro="http://ros.org/wiki/xacro">
+<link name="world"/>
+
+  <joint name="fixed_block" type="floating">
+    <parent link="world"/>
+    <child link="robot_block"/>
+    <origin xyz="0.295 0.001 0.796" rpy="0 0 0"/>    
+  </joint>
+
+  <link name='robot_block'>
+       <inertial>
+        <mass value="142.0"/>
+        <origin xyz="-0.226 0.001 0.324" rpy="0 0 0"/>
+        <inertia ixx="1.16" ixy="0.0" ixz="0.0" iyy="0.873" iyz="0.0" izz="0.868"/>
+      </inertial>           
+
+      <visual>
+        <origin xyz="0 0 0.0" rpy="0 0 -1.570"/>
+        <geometry>
+          <mesh filename="package://block_urdf/meshes/simple_model.stl" scale="0.001 0.001 0.001"/>
+        </geometry>
+        <material name="orange"/>                 
+      </visual>
+
+      <collision name='collision'>
+        <origin xyz="0 0 0.0" rpy="0 0 -1.570"/>
+        <geometry>
+           <mesh filename="package://block_urdf/meshes/simple_model.stl" scale="0.001 0.001 0.001"/>
+        </geometry>
+        <surface>
+         <contact>           
+            <collide_bitmask>3</collide_bitmask>            
+          </contact>
+        </surface>
+      </collision>  
+</link>
+
+<link name='rob_CoG'>  
+</link>
+
+<joint name="CoG_joint" type="fixed">  
+  <parent link="robot_block"/>
+  <child link="rob_CoG"/>  
+  <origin xyz="-0.226 0.001 0.324" rpy="0 0 0"/>
+</joint>
+
+<link name='f_sole'>
+</link>
+
+<joint name="sole_jnt" type="fixed">
+ <parent link="robot_block"/>
+ <child link="f_sole"/>
+ <origin xyz="-0.295 0.0 -0.796" rpy="0 0 -1.570"/>
+</joint>
+
+<link name="imu_link">
+    <inertial>
+      <mass value="0.01"/>
+      <origin xyz="0 0 0"/>
+      <inertia ixx="1.0E-6" ixy="0" ixz="0" iyy="1.0E-6" iyz="0" izz="1.0E-6"/>
+    </inertial>
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0"/>
+      <geometry>
+        <box size="0.01 0.01 0.01"/>
+      </geometry>
+    </visual>
+  </link>
+
+<joint name="imu_joint" type="fixed">
+    <parent link="robot_block"/>
+    <child link="imu_link"/>
+    <origin xyz="-0.242 0.0 0.0601" rpy="0 0 0"/>
+</joint>
+
+<link name="l_foot_upper_left_link">   
+  </link>
+<joint name="lfu_jnt" type="fixed">
+    <parent link="robot_block"/>
+    <child link="l_foot_upper_left_link"/>
+    <origin xyz="-0.130 0.270 -0.796" rpy="0 0 0"/>
+</joint>
+
+<link name="l_foot_lower_left_link">   
+  </link>
+<joint name="lfl_jnt" type="fixed">
+    <parent link="robot_block"/>
+    <child link="l_foot_lower_left_link"/>
+    <origin xyz="-0.450 0.270 -0.796" rpy="0 0 0"/>
+</joint>
+
+<link name="l_foot_upper_right_link">   
+  </link>
+<joint name="rfu_jnt" type="fixed">
+    <parent link="robot_block"/>
+    <child link="l_foot_upper_right_link"/>
+    <origin xyz="-0.130 -0.270 -0.796" rpy="0 0 0"/>
+</joint>
+
+<link name="l_foot_lower_right_link">   
+  </link>
+<joint name="rfl_jnt" type="fixed">
+    <parent link="robot_block"/>
+    <child link="l_foot_lower_right_link"/>
+    <origin xyz="-0.450 -0.270 -0.796" rpy="0 0 0"/>
+</joint>
+
+</robot>
