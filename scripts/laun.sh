@@ -4,7 +4,7 @@ sleep 2;
 echo "Checking for bigman launch ..."
 v1=$(rosnode list | grep -w "bigman" | cut -d"/" -f2)
 if [ "$v1" = "bigman" ]; then
-   echo "bigman launched successfully !"
+   echo "bigman launched successfully !"  
 else
    (echo "Waiting for bigman launch ..."; sleep 5);
    while [ "$v1" != "bigman" ]; do
@@ -12,6 +12,9 @@ else
    done
    echo "bigman launched successfully !"
 fi
+ (xterm -hold -e 'rosrun balance_control bigman_torque_control_node')&
+sleep 2;
+echo "bigman control node launched successfully !"
 echo "Checking for pushstruct launch ..."
 v2=$(rosnode list | grep -w "pushstruct" | cut -d"/" -f2)
 if [ "$v2" = "pushstruct" ]; then
@@ -57,7 +60,7 @@ tdata=$(echo $pdata | sed -r 's/[.]+//g' | sed -r 's/[ ]+/_/g')
 export tdata="$tdata"
 read -p "Would you like to record the data (y/n): " Record_data;
 if [ "$Record_data" = "y" ]; then
-(xterm -hold -e 'rostopic echo -p /bigman/fall_data > /home/rajesh/catkin_ws/src/fall_detection/scripts/Scenario1_new/falldata_$tdata.rtp')&
+(xterm -hold -e 'rostopic echo -p /bigman/fall_data > /home/rajesh/catkin_ws/src/fall_detection/scripts/Scenario4_contrUp/falldata_$tdata.rtp')&
 sleep 2;
 fi
 read -p "Apply disturbance (y/n): " text1;

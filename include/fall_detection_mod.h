@@ -42,8 +42,10 @@
 #include "tf/transform_datatypes.h"
 #include "kdl/frames.hpp"
 
+#include <random>
 #include <geometry_msgs/Pose.h>
 #include <geometry_msgs/Twist.h>
+#include <geometry_msgs/PolygonStamped.h>
 #include <fall_detection/fallState.h>
 #include <fall_detection/RvizMarkers.h>
 #include <fall_detection/MultiArray.h>
@@ -62,7 +64,7 @@ private:
     ros::NodeHandle n;
 
     // Subscribers
-    ros::Subscriber sub1, sub2, sub3, sub4, sub5, sub6, sub7, sub8, sub9;
+    ros::Subscriber sub1, sub2, sub3, sub4, sub5, sub6, sub7, sub8, sub9, sub10;
 
     // Publishers
     ros::Publisher pub1, pub2, pub3, rviz_pub;
@@ -84,6 +86,7 @@ private:
     geometry_msgs::Wrench sen_LFT, sen_RFT;
     gazebo_msgs::ContactsState sen_LCon, sen_RCon, sen_PCon;
     sensor_msgs::ImageConstPtr camL_img;
+    geometry_msgs::PolygonStamped sen_Polyg;
 
 
     Model rob_mod;
@@ -99,6 +102,7 @@ private:
     Vector3d Rf_conPos_Uthres;
     Vector3d Rf_conPos_Lthres;
     Vector3d Pf_mag, Capture_point;
+    Vector2d dist_Vel;
     MatrixXd lft_SupPolygon, rft_SupPolygon, rob_SupPolygon;    
     MatrixXd norm_mat, thres_mat;
 
@@ -108,6 +112,7 @@ private:
     std::vector<MatrixXd> rft_senBlks;
     std::vector<Vector3d> temp_RfConPos;
     std::vector<Vector3d> temp_LfConPos;
+    std::vector<Vector3d> vel_d;
     std::map<std::string, double> jnt_angs;
     std::map<std::string, double> jnt_vels;
 
@@ -132,7 +137,7 @@ private:
     double tol, con_ratio;
     double ros_time, fpred_time, fdetect_time;
     unsigned int monitor_bwidth, retract_ram;
-    unsigned int dataCount, threshold_set, dist_dir;
+    unsigned int dataCount, threshold_set, dist_dir,vel_dcount;
     unsigned int Rft_force_mon, Lft_force_mon, ext_Lft_con, ext_Rft_con, Mcon;
 
     unsigned int fcount;
@@ -251,6 +256,8 @@ public:
       void thres_mat_struct(VectorXd &dat_vec, const char *thres_type);
       void motion_vec(Vector4d &v_angle);
       void recal_threshold(Vector4d &v_angle);
+      void det_montime();
+      double normalize_vel(const double &inst_val, const double &max_val, const double &min_val);
       double normalize_data(const double &inst_val, const double &max_val, const double &min_val);
       double normalize_data2(const double &inst_val2, const double &max_val2, const double &min_val2);
       double normalize_ind(const double &IMU_ind, const double &CON_ind, const double &maxIMU_ind, const double &maxCON_ind);
@@ -259,8 +266,9 @@ public:
       void filter_dataV(const std::vector<double> &_sen_data,const double &_h_w, const double &_m_w, VectorXd &fdat_vec);
       VectorXd gradient(const VectorXd &filt_data);
       void Get_threshold(const char *filename, std::string &thres_type);
+      void add_noise(Vector3d &data, const double &mean, const double &std_dev);
       void Set_fallindV2(const Vector3d &inst_vec,const std::vector<double> &Ulmt_vec,
-                         const std::vector<double> &Llmt_vec, const unsigned int vsize, const char *RelOp);
+                         const std::vector<double> &Llmt_vec, const unsigned int vsize, const double &int_wt, const char *RelOp);
       void Set_fallindD(const double &inst_val, const double &lmt_val, const char *RelOp);
       void Set_fallindV(const Vector3d &inst_val, const std::vector<double> &lmt_val,
                         const unsigned int vsize, const char *RelOp);
@@ -277,6 +285,7 @@ public:
       bool Push(fall_detection::PushStructCmd::Request &req,
                 fall_detection::PushStructCmd::Response &resp);
       void PF_callback(const gazebo_msgs::ContactsState &msg_PF);
+      void SupPolyg_callback(const geometry_msgs::PolygonStamped &msg_SupPolyg);
       void OptFlow_image();
       void LeftCam_Callback(const sensor_msgs::ImageConstPtr &msg_img);
       void capture_point();
