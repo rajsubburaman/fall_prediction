@@ -202,7 +202,7 @@ void Robot_Model::Get_COG_Velocity(const VectorXd &q0, const VectorXd &qd0, cons
     std::cout<<"Cog velocity: "<<_cogVel.transpose()<<std::endl;
     std::cout<<"Cog velocity (summation): "<<_cogVel.transpose()<<std::endl;
     // std::cout<<"Cog velocity (gazebo): "<<gazVel.transpose()<<std::endl;*/
-    std::cout<<"total mass: "<<tot_mass<<std::endl;
+    //std::cout<<"total mass: "<<tot_mass<<std::endl;
     _cogVel = tempCoG_Vel;
 }
 
@@ -393,8 +393,8 @@ void Robot_Model::ht_filter(const VectorXi &_sInd, const MatrixXd &_projPts, con
     //std::cout<<"Max ind: "<<cInd<<std::endl;
     //std::cout<<_projPts.row(cInd)<<std::endl;
     //std::cout<<"Max height: "<<std::endl;
-    std::cout<<ht<<std::endl;
-    std::cout<<_planePt.head(3).transpose()<<std::endl;
+    //std::cout<<ht<<std::endl;
+    //std::cout<<_planePt.head(3).transpose()<<std::endl;
     VectorXd temp = _projPts.row(cInd).transpose()-_planePt.head(3);
 
     base(0) = (_projPts.row(cInd).transpose()-_planePt.head(3)).norm();
@@ -1176,7 +1176,7 @@ void Robot_Model::Get_SupPolygon2(const MatrixXd &lft_conPts, const MatrixXd &rf
                     d_pt2 = d_pt.minCoeff(&mpInd);
                     //std::cout<<sInd(cInd1[mpInd])<<std::endl;
                     p_row1.push_back(sInd(cInd1[mpInd]));
-                    std::cout<<p_row1[ll]<<std::endl;
+                    //std::cout<<p_row1[ll]<<std::endl;
                     p_col1.push_back(ii);
                     d_pt(mpInd) = 1000;
                 }

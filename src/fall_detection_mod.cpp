@@ -112,7 +112,7 @@ void fall_detection_mod::init_Param()
     cg_wt = 0.0;//0.175;
     zmp_wt = 0.0;//0.05;
     imu_wt = 0.0;//0.125;
-    con_wt = 0.0;//0.4;
+    con_wt = 1.0;//0.4;
     vis_wt = 0.0;//0.25; // 0.3, 0.1, 0.3, 0.3
 
     threshold_set = 0;
@@ -235,8 +235,8 @@ void fall_detection_mod::set_thresholds()
     std::string thres_type[] = {"max","min"};
     std::string p_name = "/home/rajesh/catkin_ws/src/fall_detection/src/";
     // For without balancing controller use max_limitNV/min_limitNV.txt
-    std::string max_fname[] = {"max_limitC.txt","max_limitC2.txt","max_limitC3.txt","max_limitC4.txt"};
-    std::string min_fname[] = {"min_limitC.txt","min_limitC2.txt","min_limitC3.txt","min_limitC4.txt"};
+    std::string max_fname[] = {"max_Tlimit_C1.txt","max_Tlimit_C2.txt","max_Tlimit_C3.txt","max_Tlimit_C4.txt"};
+    std::string min_fname[] = {"min_Tlimit_C1.txt","min_Tlimit_C2.txt","min_Tlimit_C3.txt","min_Tlimit_C4.txt"};
 
 
     for(unsigned int j=0;j<4;j++)
@@ -283,8 +283,8 @@ void fall_detection_mod::set_thresholds()
         }
     }
 
-    Get_threshold("/home/rajesh/catkin_ws/src/fall_detection/src/max_limitC.txt",thres_type[0]);
-    Get_threshold("/home/rajesh/catkin_ws/src/fall_detection/src/min_limitC.txt",thres_type[1]);
+    Get_threshold("/home/rajesh/catkin_ws/src/fall_detection/src/max_Tlimit_C1.txt",thres_type[0]);
+    Get_threshold("/home/rajesh/catkin_ws/src/fall_detection/src/min_Tlimit_C1.txt",thres_type[1]);
 }
 
 // For printing vectors of Vector3d to a file
@@ -600,7 +600,7 @@ void fall_detection_mod::motion_vec(Vector4d &v_angle)
         //  dist_vel = rob_filtData.filt_CGvel.row(vel_ind(velInd));
         //}
 
-        if((std::abs(CoG_vel(0))>=0.15)||(std::abs(CoG_vel(1))>=0.15))
+        if((std::abs(CoG_vel(0))>=0.5)||(std::abs(CoG_vel(1))>=0.5))
         {
             set_Vel = CoG_vel;
             for(unsigned int i=0;i<4;i++)
@@ -768,9 +768,9 @@ void fall_detection_mod::det_montime()
 
         double nvel = 0.0;
         if(temp_imp_vel.col(0).maxCoeff()>=temp_imp_vel.col(1).maxCoeff())
-            nvel = normalize_vel(temp_imp_vel.col(0).maxCoeff(),0.25,0.0);
+            nvel = normalize_vel(temp_imp_vel.col(0).maxCoeff(),0.75,0.15);
         else if (temp_imp_vel.col(1).maxCoeff()>=temp_imp_vel.col(0).maxCoeff())
-            nvel = normalize_vel(temp_imp_vel.col(1).maxCoeff(),0.25,0.0);
+            nvel = normalize_vel(temp_imp_vel.col(1).maxCoeff(),0.75,0.15);
         int prd = 100;
         if(((dist_dir==21))||((dist_dir==23))||((dist_dir==41))||((dist_dir==43))||(dist_dir==2))
             prd=200;
@@ -1266,6 +1266,7 @@ void fall_detection_mod::Set_fallindV2(const Vector3d &inst_vec, const std::vect
                                        const std::vector<double> &Llmt_vec, const unsigned int vsize, const double &int_var, const char *RelOp)
 {
     double penalty = 0.0;
+    std::cout<<"Corrected !!"<<std::endl;
     for(unsigned int i=0; i<vsize; i++)
     {
         if(RelOp == "geq")
@@ -2421,11 +2422,11 @@ void fall_detection_mod::Filter_data()
         }
         temp = rob_filtData.filt_CGpos.colwise().maxCoeff();
         //Set_fallindV(temp,max_thres.CGPos_lmt,2,"geq");
-        Set_fallindV2(temp,max_thres.CGPos_lmt,min_thres.CGPos_lmt,2,1.5,"geq");
+        Set_fallindV2(temp,max_thres.CGPos_lmt,min_thres.CGPos_lmt,2,1,"geq");
         temp.setZero(3);
         temp = rob_filtData.filt_CGpos.colwise().minCoeff();
         //Set_fallindV(temp,min_thres.CGPos_lmt,2,"leq");
-        Set_fallindV2(temp,max_thres.CGPos_lmt,min_thres.CGPos_lmt,2,1.5,"leq");
+        Set_fallindV2(temp,max_thres.CGPos_lmt,min_thres.CGPos_lmt,2,1,"leq");
         temp.setZero(3);
 
         std::cout<<"CG velocity --------"<<std::endl;
@@ -2433,11 +2434,11 @@ void fall_detection_mod::Filter_data()
         filter_dataM(rob_unfiltData.ufilt_CGvel,h_frate_ac,h_frate_ac,rob_filtData.filt_CGvel);
         temp = rob_filtData.filt_CGvel.colwise().maxCoeff();
         //Set_fallindV(temp,max_thres.CGVel_lmt,2,"geq");
-        Set_fallindV2(temp,max_thres.CGVel_lmt,min_thres.CGVel_lmt,2,0.5,"geq");
+        Set_fallindV2(temp,max_thres.CGVel_lmt,min_thres.CGVel_lmt,2,1.0,"geq");
         temp.setZero(3);
         temp = rob_filtData.filt_CGvel.colwise().minCoeff();
         //Set_fallindV(temp,min_thres.CGVel_lmt,2,"leq");
-        Set_fallindV2(temp,max_thres.CGVel_lmt,min_thres.CGVel_lmt,2,0.5,"leq");
+        Set_fallindV2(temp,max_thres.CGVel_lmt,min_thres.CGVel_lmt,2,1.0,"leq");
         temp.setZero(3);
 
         Vector4d vec_angle;
@@ -2461,12 +2462,15 @@ void fall_detection_mod::Filter_data()
         std::cout<<rob_unfiltData.ufilt_ZMP[k].transpose()<<std::endl;
         }*/
         // print_MatVec("ZMP_ufilt_data.txt",rob_unfiltData.ufilt_ZMP);
+        std::cout<<"unfilt data size: "<<rob_unfiltData.ufilt_ZMP.size()<<std::endl;
         filter_dataM(rob_unfiltData.ufilt_ZMP,h_frate_zmp,m_frate_zmp,rob_filtData.filt_ZMP);
         /*std::cout<<"filtered data"<<std::endl;
         std::cout<<rob_filtData.filt_ZMP<<std::endl;*/
         // print_Mat("ZMP_filt_data.txt",rob_filtData.filt_ZMP);
         temp = rob_filtData.filt_ZMP.colwise().maxCoeff();
         //Set_fallindV(temp,max_thres.ZMP_lmt,2,"geq");
+        std::cout<<"thres size: "<<max_thres.ZMP_lmt.size()<<std::endl;
+        std::cout<<"max_thres: "<<max_thres.ZMP_lmt[0]<<" "<<max_thres.ZMP_lmt[1]<<std::endl;
         Set_fallindV2(temp,max_thres.ZMP_lmt,min_thres.ZMP_lmt,2,1.0,"geq");
         temp.setZero(3);
         temp = rob_filtData.filt_ZMP.colwise().minCoeff();
@@ -2820,7 +2824,7 @@ void fall_detection_mod::Publish_data()
             std::cout<<"Total impulse applied: "<<impulse<<std::endl;
             impulse = 0.0;
         }
-        print_falldata("/home/rajesh/catkin_ws/devel/lib/fall_detection/Fall_PredDet_Contr_CoG.txt");
+        print_falldata("/home/rajesh/catkin_ws/devel/lib/fall_detection/Fall_PredDet_Contr_IMU.txt");
         std::cout<<"Enters the fall detection module"<<std::endl;
     }
 
