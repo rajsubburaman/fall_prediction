@@ -96,7 +96,7 @@ private:
 
     VectorXd Q, Qd, Qdd;
     VectorXd Q_sense, Qd_sense, IMU_sense, R_FT_sense, L_FT_sense, R_PR_sense, L_PR_sense;
-    Vector3d robCOM, CoG_vel, CoG_vel_dt, CoG_Acc, rob_ZMP, set_Vel;
+    Vector3d robCOM, CoG_vel, CoG_vel_dt, CoG_Acc, rob_ZMP, set_Vel, lin_vel;
     Vector3d Lf_conPos_Uthres;
     Vector3d Lf_conPos_Lthres;
     Vector3d Rf_conPos_Uthres;
@@ -154,6 +154,8 @@ private:
     int MAX_COUNT;
     float pixel_size;
     bool needToInit;
+
+    const unsigned int USE_REAL_SYSTEM = 1;
 
     struct Contact
     {

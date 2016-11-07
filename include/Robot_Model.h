@@ -47,5 +47,7 @@ public:
        void Proj_SupPolyg(const MatrixXd &rob_supPolyg, MatrixXd &proj_rob_supPolyg);
        void Get_SupPolygon2(const MatrixXd &lft_conPts, const MatrixXd &rft_conPts, MatrixXd &rob_supPolyg);
        void Get_SupPolygon(const MatrixXd &lft_supPolyg, const MatrixXd &rft_supPolyg, MatrixXd &rob_supPolyg);
+
+
 };
 #endif
