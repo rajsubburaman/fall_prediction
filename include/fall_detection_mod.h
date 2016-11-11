@@ -30,6 +30,7 @@
 #include <rbdl/Joint.h>
 #include <Robot_Model.h>
 #include <dataFilter.h>
+#include <KalmanFilter.h>
 #include <map>
 #include <image_transport/image_transport.h>
 #include <cv_bridge/cv_bridge.h>
@@ -92,6 +93,7 @@ private:
     Model rob_mod;
     Robot_Model *robot1 = NULL;
     dataFilter *senData_filt = NULL;
+    kalmanFilter *fp_kalman_filt = NULL;
     Joint rob_jnt;
 
     VectorXd Q, Qd, Qdd;
@@ -104,7 +106,7 @@ private:
     Vector3d Pf_mag, Capture_point;
     Vector2d dist_Vel;
     MatrixXd lft_SupPolygon, rft_SupPolygon, rob_SupPolygon;    
-    MatrixXd norm_mat, thres_mat;
+    MatrixXd norm_mat, thres_mat, footThres;
 
     std::vector<Vector3d> link_vel;
     std::vector<VectorXd> lft_Force;
@@ -116,7 +118,7 @@ private:
     std::map<std::string, double> jnt_angs;
     std::map<std::string, double> jnt_vels;
 
-    VectorXd Rob_Orient;
+    VectorXd Rob_Orient, xk_1;
     std::vector<unsigned int> Lact_senBlks;
     std::vector<unsigned int> Ract_senBlks;
     std::vector<unsigned int> con_state;

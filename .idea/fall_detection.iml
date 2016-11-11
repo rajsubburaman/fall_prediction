@@ -6,8 +6,9 @@
       <sourceFolder url="file://$MODULE_DIR$/package.xml" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/src/dataFilter.cpp" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/src/fall_detection_node.cpp" isTestSource="false" />
-      <sourceFolder url="file://$MODULE_DIR$/src/Robot_Model.cpp" isTestSource="false" />
+      <sourceFolder url="file://$MODULE_DIR$/src/KalmanFilter.cpp" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/src/fall_detection_mod.cpp" isTestSource="false" />
+      <sourceFolder url="file://$MODULE_DIR$/src/Robot_Model.cpp" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/FindEigen3.cmake" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/FindURDF.cmake" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/FindRBDL.cmake" isTestSource="false" />

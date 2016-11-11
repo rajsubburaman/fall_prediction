@@ -131,7 +131,7 @@ include_directories( include /usr/local/MATLAB/R2015b/extern/include
 ${RBDL_CONFIG_DIR} ${RBDL_URDFReader_INCLUDE_DIR}
 )
 
-add_executable(fall_detection_node src/fall_detection_node.cpp src/fall_detection_mod.cpp src/Robot_Model.cpp src/dataFilter.cpp)
+add_executable(fall_detection_node src/fall_detection_node.cpp src/fall_detection_mod.cpp src/Robot_Model.cpp src/dataFilter.cpp src/KalmanFilter.cpp)
 target_link_libraries(fall_detection_node ${catkin_LIBRARIES}
         ${RBDL_LIBRARY}
 	${RBDL_URDFReader_LIBRARY}
