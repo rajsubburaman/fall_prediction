@@ -270,6 +270,7 @@ public:
       void Set_fallindV2(const Vector3d &inst_vec,const std::vector<double> &Ulmt_vec,
                          const std::vector<double> &Llmt_vec, const unsigned int vsize, const double &int_wt, const char *RelOp);
       void Set_fallindD(const double &inst_val, const double &lmt_val, const char *RelOp);
+
       void Set_fallindV(const Vector3d &inst_val, const std::vector<double> &lmt_val,
                         const unsigned int vsize, const char *RelOp);
       void Foot_conMonitor(unsigned int &Lfoot_Ocon, unsigned int &Rfoot_Ocon);
