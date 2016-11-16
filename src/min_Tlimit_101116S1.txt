@@ -10,7 +10,7 @@ CGAcc
 -1.7710
 -0.8524
 -1.0044
-IMUOrient
+IMUorient
 -0.0035
 -0.0285
 -0.0138
@@ -25,7 +25,6 @@ IMUlinacc
 ZMP
 0.0428
 -0.0075
-0.0000
 LfeetForce
 628.2088
 RfeetForce
@@ -45,4 +44,4 @@ RftFgrad
 OpFvel
 0.9348
 OpFgrad
-1.0008
+2.1405

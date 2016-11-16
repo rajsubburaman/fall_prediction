@@ -18,8 +18,8 @@ void kalmanFilter::construct_sysDynMat()
 {
     //std::cout<<"fthres: "<<std::endl;
     //std::cout<<fThres<<std::endl;
-    A = MatrixXd::Identity(8,8);
-    Bu = VectorXd::Zero(8);
+    A = MatrixXd::Identity(6,6);
+    Bu = VectorXd::Zero(6);
 
    /* for(unsigned int i=0;i<fThres.rows();i++)
     {
@@ -37,7 +37,7 @@ void kalmanFilter::construct_sysDynMat()
 }
 
 void kalmanFilter::initialize_covMat(double &init_val) {
-    Pk_1 = MatrixXd::Identity(8,8);
+    Pk_1 = MatrixXd::Identity(6,6);
     Pk_1 = Pk_1*init_val;
 }
 
@@ -170,8 +170,9 @@ double kalmanFilter::measurement_update()
     std::cout<<"xk_1: "<<xk_1.transpose()<<std::endl;
     std::cout<<"xk_: "<<xk_.transpose()<<std::endl;
     std::cout<<"xk: "<<xk.transpose()<<std::endl;
-    std::cout<<"Foot fall indicator: "<<xk.sum()/xk.size()<<std::endl;
+    std::cout<<"xk (sum): "<<xk.sum()<<std::endl;
+    std::cout<<"Foot fall indicator: "<<xk.sum()/(xk.size())<<std::endl;
     Pk_1 = Pk;
-    return(xk.sum()/xk.size());
+    return(xk.sum()/(xk.size()));
 }
 
