@@ -18,8 +18,8 @@
       <config projectName="fall_detection" targetName="gtest" />
       <config projectName="fall_detection" targetName="tf2_msgs_generate_messages_cpp" />
       <config projectName="fall_detection" targetName="doxygen" />
-      <config projectName="fall_detection" targetName="download_extra_data" />
       <config projectName="fall_detection" targetName="fall_detection_node" />
+      <config projectName="fall_detection" targetName="download_extra_data" />
       <config projectName="fall_detection" targetName="tf_generate_messages_cpp" />
       <config projectName="fall_detection" targetName="tests" />
       <config projectName="fall_detection" targetName="_fall_detection_generate_messages_check_deps_RvizMarkers" />
@@ -42,8 +42,8 @@
       <config projectName="fall_detection" targetName="fall_detection_generate_messages_lisp" />
       <config projectName="fall_detection" targetName="fall_detection_generate_messages_cpp" />
       <config projectName="fall_detection" targetName="geometry_msgs_generate_messages_cpp" />
-      <config projectName="fall_detection" targetName="clean_test_results" />
       <config projectName="fall_detection" targetName="sensor_msgs_generate_messages_lisp" />
+      <config projectName="fall_detection" targetName="clean_test_results" />
       <config projectName="fall_detection" targetName="actionlib_generate_messages_cpp" />
       <config projectName="fall_detection" targetName="roscpp_generate_messages_lisp" />
       <config projectName="fall_detection" targetName="actionlib_msgs_generate_messages_cpp" />
@@ -84,6 +84,14 @@
       <change type="MODIFICATION" beforePath="$PROJECT_DIR$/.idea/workspace.xml" afterPath="$PROJECT_DIR$/.idea/workspace.xml" />
       <change type="MODIFICATION" beforePath="$PROJECT_DIR$/include/fall_detection_mod.h" afterPath="$PROJECT_DIR$/include/fall_detection_mod.h" />
       <change type="MODIFICATION" beforePath="$PROJECT_DIR$/src/fall_detection_mod.cpp" afterPath="$PROJECT_DIR$/src/fall_detection_mod.cpp" />
+      <change type="MODIFICATION" beforePath="$PROJECT_DIR$/src/max_Tlimit_101116S1.txt" afterPath="$PROJECT_DIR$/src/max_Tlimit_101116S1.txt" />
+      <change type="MODIFICATION" beforePath="$PROJECT_DIR$/src/max_Tlimit_101116S2.txt" afterPath="$PROJECT_DIR$/src/max_Tlimit_101116S2.txt" />
+      <change type="MODIFICATION" beforePath="$PROJECT_DIR$/src/max_Tlimit_101116S3.txt" afterPath="$PROJECT_DIR$/src/max_Tlimit_101116S3.txt" />
+      <change type="MODIFICATION" beforePath="$PROJECT_DIR$/src/max_Tlimit_101116S4.txt" afterPath="$PROJECT_DIR$/src/max_Tlimit_101116S4.txt" />
+      <change type="MODIFICATION" beforePath="$PROJECT_DIR$/src/min_Tlimit_101116S1.txt" afterPath="$PROJECT_DIR$/src/min_Tlimit_101116S1.txt" />
+      <change type="MODIFICATION" beforePath="$PROJECT_DIR$/src/min_Tlimit_101116S2.txt" afterPath="$PROJECT_DIR$/src/min_Tlimit_101116S2.txt" />
+      <change type="MODIFICATION" beforePath="$PROJECT_DIR$/src/min_Tlimit_101116S3.txt" afterPath="$PROJECT_DIR$/src/min_Tlimit_101116S3.txt" />
+      <change type="MODIFICATION" beforePath="$PROJECT_DIR$/src/min_Tlimit_101116S4.txt" afterPath="$PROJECT_DIR$/src/min_Tlimit_101116S4.txt" />
     </list>
     <ignored path="fall_detection.iws" />
     <ignored path=".idea/workspace.xml" />
@@ -106,8 +114,8 @@
       <file leaf-file-name="fall_detection_mod.cpp" pinned="false" current-in-tab="true">
         <entry file="file://$PROJECT_DIR$/src/fall_detection_mod.cpp">
           <provider selected="true" editor-type-id="text-editor">
-            <state relative-caret-position="402">
-              <caret line="2898" column="0" selection-start-line="2898" selection-start-column="0" selection-end-line="2898" selection-end-column="0" />
+            <state relative-caret-position="308">
+              <caret line="1841" column="49" selection-start-line="1841" selection-start-column="49" selection-end-line="1841" selection-end-column="49" />
               <folding />
             </state>
           </provider>
@@ -148,8 +156,8 @@
       <file leaf-file-name="fall_detection_mod.h" pinned="false" current-in-tab="false">
         <entry file="file://$PROJECT_DIR$/include/fall_detection_mod.h">
           <provider selected="true" editor-type-id="text-editor">
-            <state relative-caret-position="2646">
-              <caret line="147" column="49" selection-start-line="147" selection-start-column="49" selection-end-line="147" selection-end-column="49" />
+            <state relative-caret-position="4950">
+              <caret line="275" column="79" selection-start-line="275" selection-start-column="79" selection-end-line="275" selection-end-column="79" />
               <folding>
                 <element signature="e#61#80#0" expanded="true" />
               </folding>
@@ -160,8 +168,8 @@
       <file leaf-file-name="Robot_Model.cpp" pinned="false" current-in-tab="false">
         <entry file="file://$PROJECT_DIR$/src/Robot_Model.cpp">
           <provider selected="true" editor-type-id="text-editor">
-            <state relative-caret-position="22068">
-              <caret line="1226" column="0" selection-start-line="1226" selection-start-column="0" selection-end-line="1226" selection-end-column="0" />
+            <state relative-caret-position="2466">
+              <caret line="137" column="40" selection-start-line="137" selection-start-column="40" selection-end-line="137" selection-end-column="40" />
               <folding />
             </state>
           </provider>
@@ -193,8 +201,8 @@
   <component name="ProjectFrameBounds">
     <option name="x" value="65" />
     <option name="y" value="24" />
-    <option name="width" value="1301" />
-    <option name="height" value="744" />
+    <option name="width" value="1291" />
+    <option name="height" value="742" />
   </component>
   <component name="ProjectLevelVcsManager" settingsEditedManually="false">
     <OptionsSetting value="true" id="Add" />
@@ -759,19 +767,27 @@
       <workItem from="1479032770037" duration="6326000" />
       <workItem from="1479114619823" duration="4868000" />
       <workItem from="1479196118937" duration="2048000" />
+      <workItem from="1479304294984" duration="1711000" />
+      <workItem from="1479379603598" duration="485000" />
+      <workItem from="1479386983514" duration="6777000" />
+      <workItem from="1479454798369" duration="48000" />
+      <workItem from="1479455776881" duration="14437000" />
+      <workItem from="1479637699585" duration="1544000" />
+      <workItem from="1479639714612" duration="23000" />
+      <workItem from="1479640384463" duration="1782000" />
     </task>
     <servers />
   </component>
   <component name="TimeTrackingManager">
-    <option name="totallyTimeSpent" value="146013000" />
+    <option name="totallyTimeSpent" value="172820000" />
   </component>
   <component name="ToolWindowManager">
-    <frame x="65" y="24" width="1301" height="744" extended-state="6" />
+    <frame x="65" y="24" width="1291" height="742" extended-state="0" />
     <editor active="true" />
     <layout>
-      <window_info id="Project" active="false" anchor="left" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="true" show_stripe_button="true" weight="0.24596465" sideWeight="0.5" order="0" side_tool="false" content_ui="combo" />
+      <window_info id="Project" active="false" anchor="left" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="true" show_stripe_button="true" weight="0.24786986" sideWeight="0.5" order="0" side_tool="false" content_ui="combo" />
       <window_info id="TODO" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.33" sideWeight="0.5" order="6" side_tool="false" content_ui="tabs" />
-      <window_info id="CMake" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="true" show_stripe_button="true" weight="0.17189835" sideWeight="0.49102265" order="7" side_tool="false" content_ui="tabs" />
+      <window_info id="CMake" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="true" show_stripe_button="true" weight="0.1799687" sideWeight="0.49102265" order="7" side_tool="false" content_ui="tabs" />
       <window_info id="Event Log" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.32750398" sideWeight="0.5120999" order="7" side_tool="true" content_ui="tabs" />
       <window_info id="Version Control" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.33" sideWeight="0.5" order="7" side_tool="false" content_ui="tabs" />
       <window_info id="Structure" active="false" anchor="left" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.25" sideWeight="0.5" order="1" side_tool="false" content_ui="tabs" />
@@ -784,7 +800,7 @@
       <window_info id="Inspection" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.4" sideWeight="0.5" order="5" side_tool="false" content_ui="tabs" />
       <window_info id="Run" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.33" sideWeight="0.5" order="2" side_tool="false" content_ui="tabs" />
       <window_info id="Hierarchy" active="false" anchor="right" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.25" sideWeight="0.5" order="2" side_tool="false" content_ui="combo" />
-      <window_info id="Find" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.2122571" sideWeight="0.5" order="1" side_tool="false" content_ui="tabs" />
+      <window_info id="Find" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="true" show_stripe_button="true" weight="0.2122571" sideWeight="0.5" order="1" side_tool="false" content_ui="tabs" />
       <window_info id="Ant Build" active="false" anchor="right" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.25" sideWeight="0.5" order="1" side_tool="false" content_ui="tabs" />
       <window_info id="Debug" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.4" sideWeight="0.5" order="3" side_tool="false" content_ui="tabs" />
     </layout>
@@ -1172,8 +1188,8 @@
     <entry file="file://$PROJECT_DIR$/../balance_stabilizer/balance_controller.cpp" />
     <entry file="file://$PROJECT_DIR$/src/fall_detection_mod.cpp">
       <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="402">
-          <caret line="2898" column="0" selection-start-line="2898" selection-start-column="0" selection-end-line="2898" selection-end-column="0" />
+        <state relative-caret-position="308">
+          <caret line="1841" column="49" selection-start-line="1841" selection-start-column="49" selection-end-line="1841" selection-end-column="49" />
           <folding />
         </state>
       </provider>
@@ -1206,8 +1222,8 @@
     </entry>
     <entry file="file://$PROJECT_DIR$/include/fall_detection_mod.h">
       <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="2646">
-          <caret line="147" column="49" selection-start-line="147" selection-start-column="49" selection-end-line="147" selection-end-column="49" />
+        <state relative-caret-position="4950">
+          <caret line="275" column="79" selection-start-line="275" selection-start-column="79" selection-end-line="275" selection-end-column="79" />
           <folding>
             <element signature="e#61#80#0" expanded="true" />
           </folding>
@@ -1216,8 +1232,8 @@
     </entry>
     <entry file="file://$PROJECT_DIR$/src/Robot_Model.cpp">
       <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="22068">
-          <caret line="1226" column="0" selection-start-line="1226" selection-start-column="0" selection-end-line="1226" selection-end-column="0" />
+        <state relative-caret-position="2466">
+          <caret line="137" column="40" selection-start-line="137" selection-start-column="40" selection-end-line="137" selection-end-column="40" />
           <folding />
         </state>
       </provider>
