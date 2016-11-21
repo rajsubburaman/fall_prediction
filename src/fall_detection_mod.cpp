@@ -109,11 +109,11 @@ void fall_detection_mod::init_Param()
     h_frate = 5; h_frate_ac = 5; h_frate_zmp = 21; Pfrate = 5; h_frate_of = 31;
     m_frate = 5; m_frate_zmp = 21; m_frate_of = 31;
 
-    cg_wt = 0.3125;//0.175; 0.25 0.3125
-    zmp_wt = 0.0625;//0.05; 0.125 0.0625
-    imu_wt = 0.25;//0.125; 0.24 0.25
-    con_wt = 0.25;//0.4; 0.21 0.25
-    vis_wt = 0.1250;//0.25; 0.175 0.1250// 0.3, 0.1, 0.3, 0.3
+    cg_wt = 1.0;//0.175; 0.25 0.3125
+    zmp_wt = 0.0;//0.05; 0.125 0.0625
+    imu_wt = 0.0;//0.125; 0.24 0.25
+    con_wt = 0.0;//0.4; 0.21 0.25
+    vis_wt = 0.0;//0.25; 0.175 0.1250// 0.3, 0.1, 0.3, 0.3
 
     threshold_set = 0;
     dist_dir = 0;
@@ -2874,7 +2874,7 @@ void fall_detection_mod::Publish_data()
             std::cout<<"Total impulse applied: "<<impulse<<std::endl;
             impulse = 0.0;
         }*/
-        print_falldata("/home/rajesh/catkin_ws/devel/lib/fall_detection/Fall_PredDet171116_UVT_5SN_Wnoise.txt");
+        print_falldata("/home/rajesh/catkin_ws/devel/lib/fall_detection/Fall_PredDet211116_MVT_CoG.txt");
         std::cout<<"Enters the fall detection module"<<std::endl;
     }
 
