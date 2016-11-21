@@ -151,8 +151,8 @@ void fall_detection_mod::init_Param()
     fp_kalman_filt->construct_sysDynMat();
     double ini_val = 1;
     fp_kalman_filt->initialize_covMat(ini_val);
-    fp_kalman_filt->construct_procNoiseMat("/home/rajesh/catkin_ws/src/fall_detection/src/fp_noise_param.txt");
-    fp_kalman_filt->construct_measNoiseMat("/home/rajesh/catkin_ws/src/fall_detection/src/sen3_noise_param.txt");
+    fp_kalman_filt->construct_procNoiseMat("/home/rajesh/catkin_ws/src/fall_detection/src/fp_noise_param_added.txt");
+    fp_kalman_filt->construct_measNoiseMat("/home/rajesh/catkin_ws/src/fall_detection/src/sen3_noise_param_added.txt");
 }
 
 // ROS Subscribers initialization
@@ -1303,7 +1303,7 @@ void fall_detection_mod::Set_fallindV2(const Vector3d &inst_vec, const std::vect
 }
 
 // Setting the fallindicator value, given an instantaneous value
-void fall_detection_mod::Set_fallindD(const double &inst_val, const double &lmt_val, const char *RelOp)
+void fall_detection_mod::Set_fallindD(const double &inst_val, const double &lmt_val, const double &c_modf, const char *RelOp)
 {
     double diff_val;
 
@@ -1325,7 +1325,7 @@ void fall_detection_mod::Set_fallindD(const double &inst_val, const double &lmt_
     {
         //diff_val = lmt_val - inst_val;
         //if(diff_val>tol)
-        Min_fall_indicator.push_back(std::exp(-inst_val/lmt_val));
+        Min_fall_indicator.push_back(std::exp((-inst_val/lmt_val)/c_modf));
         Max_fall_indicator.push_back(0);
         //else
         //    Min_fall_indicator.push_back(0);
@@ -1811,8 +1811,8 @@ void fall_detection_mod::Extract_data()
         double rob_mass;
         robCOM.setZero(3);
 
-        BPdata = sen_baseSt.pose[1];
-        BOdata = sen_baseSt.twist[1];
+        BPdata = sen_baseSt.pose[2];
+        BOdata = sen_baseSt.twist[2];
 
         Vector4d _Quat(0.0,0.0,0.0,0.0); Vector3d _Eul(0.0,0.0,0.0);
 
@@ -2565,7 +2565,7 @@ void fall_detection_mod::Filter_data()
         Set_fallindD(temp_d,max_thres.Lft_force_lmt,"leq");
         temp_d = 0.0;*/
         temp = rob_filtData.filt_lft_Force.colwise().minCoeff();
-        Set_fallindD(temp(2),min_thres.Lft_force_lmt,"leq");
+        Set_fallindD(temp(2),min_thres.Lft_force_lmt,3.5,"leq");
         temp.setZero(3);
 
         //std::cout<<"Lft force (gradient) --------"<<std::endl;
@@ -2576,7 +2576,8 @@ void fall_detection_mod::Filter_data()
         //std::cout<<lft_force_grad<<std::endl;
         //temp_d = lft_force_grad.maxCoeff();
         temp_d = sDeviation(lft_force_grad);
-        Set_fallindD(temp_d,max_thres.LftF_grad,"geq");
+        Set_fallindD(temp_d,max_thres.LftF_grad,1,"geq");
+        Max_fall_indicator[Max_fall_indicator.size()-1] = Min_fall_indicator[Max_fall_indicator.size()-2];
         //temp_d = 0.0;
         /*temp_d = lft_force_grad.minCoeff();
         Set_fallindD(temp(2),min_thres.LftF_grad,"leq");
@@ -2629,14 +2630,15 @@ void fall_detection_mod::Filter_data()
         //Set_fallindD(temp_d,max_thres.Rft_force_lmt,"leq");
         //temp_d=0.0;
         temp = rob_filtData.filt_rft_Force.colwise().minCoeff();
-        Set_fallindD(temp(2),min_thres.Rft_force_lmt,"leq");
+        Set_fallindD(temp(2),min_thres.Rft_force_lmt,3.5,"leq");
         temp.setZero(3);
        /* xk_1(4) = normalize_data(ft_temp.tail(5).maxCoeff(),max_thres.Rft_force_lmt,min_thres.Rft_force_lmt);
         footThres.row(4)<<max_thres.Rft_force_lmt,min_thres.Rft_force_lmt;*/
         //std::cout<<"Rft force (gradient) --------"<<std::endl;
         rft_force_grad = gradient(rob_filtData.filt_rft_Force.col(2));
         temp_d = sDeviation(rft_force_grad);
-        Set_fallindD(temp_d,max_thres.RftF_grad,"geq");
+        Set_fallindD(temp_d,max_thres.RftF_grad,1,"geq");
+        Max_fall_indicator[Max_fall_indicator.size()-1] = Min_fall_indicator[Max_fall_indicator.size()-2];
         //temp_d = 0.0;
         /*temp_d = rft_force_grad.minCoeff();
         Set_fallindD(temp_d,min_thres.RftF_grad,"leq");
@@ -2677,10 +2679,10 @@ void fall_detection_mod::Filter_data()
         }
         double mean_robA = rob_footArea.tail(con_dat_size).sum()/con_dat_size;
         std::cout<<"Robot mean contact area: "<<mean_robA<<std::endl;
-        Set_fallindD(mean_robA,0.0512,"leq");
+        Set_fallindD(mean_robA,0.0512,1,"leq");
 
         temp_d2 = sDeviation(rob_footArea.tail(con_dat_size));
-        Set_fallindD(temp_d2,max_thres.Rft_area_lmt,"leq");
+        Set_fallindD(temp_d2,max_thres.Rft_area_lmt,1,"leq");
 
         /*xk_1(5)= normalize_data(temp_d,max_thres.RftF_grad,min_thres.RftF_grad);
         footThres.row(5)<<max_thres.RftF_grad,min_thres.RftF_grad;
@@ -2721,7 +2723,7 @@ void fall_detection_mod::Filter_data()
         //std::cout<<lft_force_grad<<std::endl;
         temp_d = rob_filtData.filt_opt_flow.maxCoeff();
 
-        Set_fallindD(temp_d,max_thres.OpF_vel,"geq");
+        Set_fallindD(temp_d,max_thres.OpF_vel,1,"geq");
 
         VectorXd opt_flow_grad;
         opt_flow_grad.resize(rob_filtData.filt_opt_flow.size());
@@ -2729,7 +2731,7 @@ void fall_detection_mod::Filter_data()
 
         opt_flow_grad = gradient(rob_filtData.filt_opt_flow);
         temp_d = sDeviation(opt_flow_grad);
-        Set_fallindD(temp_d,max_thres.OpF_grad,"geq");
+        Set_fallindD(temp_d,max_thres.OpF_grad,1,"geq");
         std::cout<<"Standard deviation of optical flow gradient: "<<temp_d<<std::endl;
 
         VectorXd tempV1, tempV2, tempV;
@@ -2909,7 +2911,7 @@ void fall_detection_mod::Publish_data()
         fdetect_time = secs;
         std::cout<<"Fall prediction time: "<<fpred_time<<std::endl;
         std::cout<<"Fall detection time: "<<fdetect_time<<std::endl;
-        double impulse = 0.0;
+        /*double impulse = 0.0;
         std::cout<<"Impulse force size: "<<Pforce_mag.size()<<std::endl;
         std::cout<<"Force: ";
         for(unsigned int i=0;i<Pforce_mag.size();i++)
@@ -2922,8 +2924,8 @@ void fall_detection_mod::Publish_data()
             }
             std::cout<<"Total impulse applied: "<<impulse<<std::endl;
             impulse = 0.0;
-        }
-        print_falldata("/home/rajesh/catkin_ws/devel/lib/fall_detection/Fall_PredDet_161116_KMF_Noise.txt");
+        }*/
+        print_falldata("/home/rajesh/catkin_ws/devel/lib/fall_detection/Fall_PredDet_201116_KMF_UVT_Wnoise.txt");
         std::cout<<"Enters the fall detection module"<<std::endl;
     }
 
