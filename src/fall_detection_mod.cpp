@@ -151,8 +151,8 @@ void fall_detection_mod::init_Param()
     fp_kalman_filt->construct_sysDynMat();
     double ini_val = 1;
     fp_kalman_filt->initialize_covMat(ini_val);
-    fp_kalman_filt->construct_procNoiseMat("/home/rajesh/catkin_ws/src/fall_detection/src/fp_noise_param_added.txt");
-    fp_kalman_filt->construct_measNoiseMat("/home/rajesh/catkin_ws/src/fall_detection/src/sen3_noise_param_added.txt");
+    fp_kalman_filt->construct_procNoiseMat("/home/rajesh/catkin_ws/src/fall_detection/src/fp_noise_param.txt");
+    fp_kalman_filt->construct_measNoiseMat("/home/rajesh/catkin_ws/src/fall_detection/src/sen3_noise_param.txt");
 }
 
 // ROS Subscribers initialization
@@ -610,7 +610,7 @@ void fall_detection_mod::motion_vec(Vector4d &v_angle)
         //  dist_vel = rob_filtData.filt_CGvel.row(vel_ind(velInd));
         //}
 
-        if((std::abs(CoG_vel(0))>=0.05)||(std::abs(CoG_vel(1))>=0.05))   // 0.5 m/s initially
+        if((std::abs(CoG_vel(0))>=0.15)||(std::abs(CoG_vel(1))>=0.15))   // 0.5 m/s initially
         {
             set_Vel = CoG_vel;
             for(unsigned int i=0;i<4;i++)
@@ -749,11 +749,18 @@ void fall_detection_mod::det_montime()
         if(vel_d.size()==0)
             vel_d.push_back(set_Vel);
 
-        vel_d.push_back(CoG_vel);
+        if(vel_d.size()>=10)
+        {
+            vel_d.erase(vel_d.begin());
+            vel_d.push_back(CoG_vel);
+        } else
+        {
+            vel_d.push_back(CoG_vel);
+        }
     }
     else if((dataCount>vel_dcount)&&(threshold_set==1))
     {
-        if(vel_d.size()>=monitor_bwidth)
+        if(vel_d.size()>=10)
         {
             vel_d.erase(vel_d.begin());
             vel_d.push_back(CoG_vel);
@@ -778,11 +785,11 @@ void fall_detection_mod::det_montime()
 
         double nvel = 0.0;
         if(temp_imp_vel.col(0).maxCoeff()>=temp_imp_vel.col(1).maxCoeff())
-            nvel = normalize_vel(temp_imp_vel.col(0).maxCoeff(),0.65,0.15);
+            nvel = normalize_vel(temp_imp_vel.col(0).maxCoeff(),0.85,0.15);
         else if (temp_imp_vel.col(1).maxCoeff()>=temp_imp_vel.col(0).maxCoeff())
-            nvel = normalize_vel(temp_imp_vel.col(1).maxCoeff(),0.65,0.15);
+            nvel = normalize_vel(temp_imp_vel.col(1).maxCoeff(),0.85,0.15);
         int prd = 100;
-        if(((dist_dir==21))||((dist_dir==23))||((dist_dir==41))||((dist_dir==43))||(dist_dir==2)||(dist_dir==3))
+        if(((dist_dir==21))||((dist_dir==23))||((dist_dir==41))||((dist_dir==43))||(dist_dir==3))
             prd=200;
 
         if((temp_imp_vel.col(0).maxCoeff()>dist_Vel(0))||(temp_imp_vel.col(1).maxCoeff()>dist_Vel(1)))
@@ -1844,13 +1851,13 @@ void fall_detection_mod::Extract_data()
         std::cout<<"Robot COM: "<<robCOM.transpose()<<std::endl;
 
         robot1->Get_COG_Velocity(Q_sense,Qd_sense,link_vel,CoG_vel);
-        add_noise(CoG_vel,0.0,0.1);
+        //add_noise(CoG_vel,0.0,0.1);
 
         CoG_Acc.setZero(3);
         CoG_Acc = (CoG_vel-CoG_vel_dt)/dt;
         robot1->Get_ZMP(robCOM,CoG_Acc,rob_ZMP);
 
-        add_noise(robCOM,0.0,0.1);
+        //add_noise(robCOM,0.0,0.1);
         std::cout<<"Robot COM (after adding noise): "<<robCOM.transpose()<<std::endl;
 
         det_montime();
@@ -1929,7 +1936,7 @@ void fall_detection_mod::Extract_data()
     tf::Matrix3x3(tfQt).getRPY(r,p,y,1);
     _Eul[0] = r; _Eul[1] = p; _Eul[2] = y;
 
-    add_noise(_Eul,0.0,0.2);
+    //add_noise(_Eul,0.0,0.2);
 
 
 
@@ -2925,7 +2932,7 @@ void fall_detection_mod::Publish_data()
             std::cout<<"Total impulse applied: "<<impulse<<std::endl;
             impulse = 0.0;
         }*/
-        print_falldata("/home/rajesh/catkin_ws/devel/lib/fall_detection/Fall_PredDet_201116_KMF_UVT_Wnoise.txt");
+        print_falldata("/home/rajesh/catkin_ws/devel/lib/fall_detection/Fall_PredDet_211116_KMF_MVT.txt");
         std::cout<<"Enters the fall detection module"<<std::endl;
     }
 

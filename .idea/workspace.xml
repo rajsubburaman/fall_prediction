@@ -2,56 +2,56 @@
 <project version="4">
   <component name="CMakeRunConfigurationManager" shouldGenerate="true" assignedExecutableTargets="true" buildAllGenerated="true">
     <generated>
-      <config projectName="fall_detection" targetName="custom_msg_generate_messages_cpp" />
-      <config projectName="fall_detection" targetName="tf2_msgs_generate_messages_cpp" />
-      <config projectName="fall_detection" targetName="roscpp_generate_messages_lisp" />
       <config projectName="fall_detection" targetName="_fall_detection_generate_messages_check_deps_MultiArray" />
-      <config projectName="fall_detection" targetName="rosgraph_msgs_generate_messages_lisp" />
       <config projectName="fall_detection" targetName="actionlib_msgs_generate_messages_lisp" />
-      <config projectName="fall_detection" targetName="_fall_detection_generate_messages_check_deps_PushStructCmd" />
-      <config projectName="fall_detection" targetName="fall_detection_generate_messages_lisp" />
-      <config projectName="fall_detection" targetName="tf_generate_messages_cpp" />
-      <config projectName="fall_detection" targetName="tf_generate_messages_lisp" />
-      <config projectName="fall_detection" targetName="tf2_msgs_generate_messages_py" />
-      <config projectName="fall_detection" targetName="fall_detection_generate_messages_cpp" />
-      <config projectName="fall_detection" targetName="actionlib_msgs_generate_messages_py" />
       <config projectName="fall_detection" targetName="rosgraph_msgs_generate_messages_cpp" />
-      <config projectName="fall_detection" targetName="fall_detection_genpy" />
-      <config projectName="fall_detection" targetName="geometry_msgs_generate_messages_lisp" />
-      <config projectName="fall_detection" targetName="roscpp_generate_messages_py" />
-      <config projectName="fall_detection" targetName="actionlib_generate_messages_cpp" />
-      <config projectName="fall_detection" targetName="sensor_msgs_generate_messages_cpp" />
-      <config projectName="fall_detection" targetName="doxygen" />
-      <config projectName="fall_detection" targetName="actionlib_generate_messages_py" />
-      <config projectName="fall_detection" targetName="std_msgs_generate_messages_cpp" />
-      <config projectName="fall_detection" targetName="fall_detection_generate_messages" />
-      <config projectName="fall_detection" targetName="std_msgs_generate_messages_py" />
-      <config projectName="fall_detection" targetName="_fall_detection_generate_messages_check_deps_RvizMarkers" />
-      <config projectName="fall_detection" targetName="actionlib_msgs_generate_messages_cpp" />
-      <config projectName="fall_detection" targetName="std_msgs_generate_messages_lisp" />
-      <config projectName="fall_detection" targetName="geometry_msgs_generate_messages_cpp" />
-      <config projectName="fall_detection" targetName="run_tests" />
-      <config projectName="fall_detection" targetName="tf_generate_messages_py" />
       <config projectName="fall_detection" targetName="clean_test_results_fall_detection" />
-      <config projectName="fall_detection" targetName="_fall_detection_generate_messages_check_deps_fallState" />
-      <config projectName="fall_detection" targetName="clean_test_results" />
-      <config projectName="fall_detection" targetName="fall_detection_generate_messages_py" />
+      <config projectName="fall_detection" targetName="rosgraph_msgs_generate_messages_lisp" />
+      <config projectName="fall_detection" targetName="sensor_msgs_generate_messages_cpp" />
       <config projectName="fall_detection" targetName="rosgraph_msgs_generate_messages_py" />
-      <config projectName="fall_detection" targetName="tf2_msgs_generate_messages_lisp" />
-      <config projectName="fall_detection" targetName="sensor_msgs_generate_messages_py" />
-      <config projectName="fall_detection" targetName="custom_msg_generate_messages_lisp" />
-      <config projectName="fall_detection" targetName="roscpp_generate_messages_cpp" />
-      <config projectName="fall_detection" targetName="geometry_msgs_generate_messages_py" />
-      <config projectName="fall_detection" targetName="gtest" />
-      <config projectName="fall_detection" targetName="gtest_main" />
-      <config projectName="fall_detection" targetName="tests" />
-      <config projectName="fall_detection" targetName="custom_msg_generate_messages_py" />
-      <config projectName="fall_detection" targetName="actionlib_generate_messages_lisp" />
-      <config projectName="fall_detection" targetName="sensor_msgs_generate_messages_lisp" />
-      <config projectName="fall_detection" targetName="fall_detection_genlisp" />
-      <config projectName="fall_detection" targetName="download_extra_data" />
+      <config projectName="fall_detection" targetName="custom_msg_generate_messages_cpp" />
+      <config projectName="fall_detection" targetName="tf2_msgs_generate_messages_py" />
+      <config projectName="fall_detection" targetName="roscpp_generate_messages_py" />
       <config projectName="fall_detection" targetName="fall_detection_gencpp" />
+      <config projectName="fall_detection" targetName="std_msgs_generate_messages_cpp" />
+      <config projectName="fall_detection" targetName="_fall_detection_generate_messages_check_deps_fallState" />
+      <config projectName="fall_detection" targetName="gtest" />
+      <config projectName="fall_detection" targetName="tf2_msgs_generate_messages_cpp" />
+      <config projectName="fall_detection" targetName="doxygen" />
+      <config projectName="fall_detection" targetName="download_extra_data" />
       <config projectName="fall_detection" targetName="fall_detection_node" />
+      <config projectName="fall_detection" targetName="tf_generate_messages_cpp" />
+      <config projectName="fall_detection" targetName="tests" />
+      <config projectName="fall_detection" targetName="_fall_detection_generate_messages_check_deps_RvizMarkers" />
+      <config projectName="fall_detection" targetName="geometry_msgs_generate_messages_lisp" />
+      <config projectName="fall_detection" targetName="fall_detection_genlisp" />
+      <config projectName="fall_detection" targetName="std_msgs_generate_messages_py" />
+      <config projectName="fall_detection" targetName="actionlib_generate_messages_py" />
+      <config projectName="fall_detection" targetName="fall_detection_genpy" />
+      <config projectName="fall_detection" targetName="tf2_msgs_generate_messages_lisp" />
+      <config projectName="fall_detection" targetName="actionlib_generate_messages_lisp" />
+      <config projectName="fall_detection" targetName="std_msgs_generate_messages_lisp" />
+      <config projectName="fall_detection" targetName="geometry_msgs_generate_messages_py" />
+      <config projectName="fall_detection" targetName="gtest_main" />
+      <config projectName="fall_detection" targetName="_fall_detection_generate_messages_check_deps_PushStructCmd" />
+      <config projectName="fall_detection" targetName="sensor_msgs_generate_messages_py" />
+      <config projectName="fall_detection" targetName="run_tests" />
+      <config projectName="fall_detection" targetName="fall_detection_generate_messages_py" />
+      <config projectName="fall_detection" targetName="fall_detection_generate_messages" />
+      <config projectName="fall_detection" targetName="roscpp_generate_messages_cpp" />
+      <config projectName="fall_detection" targetName="fall_detection_generate_messages_lisp" />
+      <config projectName="fall_detection" targetName="fall_detection_generate_messages_cpp" />
+      <config projectName="fall_detection" targetName="geometry_msgs_generate_messages_cpp" />
+      <config projectName="fall_detection" targetName="clean_test_results" />
+      <config projectName="fall_detection" targetName="sensor_msgs_generate_messages_lisp" />
+      <config projectName="fall_detection" targetName="actionlib_generate_messages_cpp" />
+      <config projectName="fall_detection" targetName="roscpp_generate_messages_lisp" />
+      <config projectName="fall_detection" targetName="actionlib_msgs_generate_messages_cpp" />
+      <config projectName="fall_detection" targetName="actionlib_msgs_generate_messages_py" />
+      <config projectName="fall_detection" targetName="tf_generate_messages_lisp" />
+      <config projectName="fall_detection" targetName="custom_msg_generate_messages_py" />
+      <config projectName="fall_detection" targetName="custom_msg_generate_messages_lisp" />
+      <config projectName="fall_detection" targetName="tf_generate_messages_py" />
     </generated>
   </component>
   <component name="CMakeSettings" AUTO_RELOAD="false" GENERATION_PASS_SYSTEM_ENVIRONMENT="true">
@@ -82,10 +82,8 @@
       <change type="DELETED" beforePath="$PROJECT_DIR$/scripts/falldata_05_6000R.rtp" afterPath="" />
       <change type="DELETED" beforePath="$PROJECT_DIR$/scripts/falldata_0_05.rtp" afterPath="" />
       <change type="MODIFICATION" beforePath="$PROJECT_DIR$/.idea/workspace.xml" afterPath="$PROJECT_DIR$/.idea/workspace.xml" />
-      <change type="MODIFICATION" beforePath="$PROJECT_DIR$/include/fall_detection_mod.h" afterPath="$PROJECT_DIR$/include/fall_detection_mod.h" />
+      <change type="MODIFICATION" beforePath="$PROJECT_DIR$/scripts/laun_mvPlatform.sh" afterPath="$PROJECT_DIR$/scripts/laun_mvPlatform.sh" />
       <change type="MODIFICATION" beforePath="$PROJECT_DIR$/src/fall_detection_mod.cpp" afterPath="$PROJECT_DIR$/src/fall_detection_mod.cpp" />
-      <change type="MODIFICATION" beforePath="$PROJECT_DIR$/src/fp_noise_param.txt" afterPath="$PROJECT_DIR$/src/fp_noise_param.txt" />
-      <change type="MODIFICATION" beforePath="$PROJECT_DIR$/src/sen3_noise_param.txt" afterPath="$PROJECT_DIR$/src/sen3_noise_param.txt" />
     </list>
     <ignored path="fall_detection.iws" />
     <ignored path=".idea/workspace.xml" />
@@ -108,8 +106,8 @@
       <file leaf-file-name="fall_detection_mod.cpp" pinned="false" current-in-tab="true">
         <entry file="file://$PROJECT_DIR$/src/fall_detection_mod.cpp">
           <provider selected="true" editor-type-id="text-editor">
-            <state relative-caret-position="18">
-              <caret line="156" column="0" selection-start-line="156" selection-start-column="0" selection-end-line="156" selection-end-column="0" />
+            <state relative-caret-position="383">
+              <caret line="623" column="13" selection-start-line="623" selection-start-column="13" selection-end-line="623" selection-end-column="13" />
               <folding />
             </state>
           </provider>
@@ -152,8 +150,8 @@
       <file leaf-file-name="fall_detection_mod.h" pinned="false" current-in-tab="false">
         <entry file="file://$PROJECT_DIR$/include/fall_detection_mod.h">
           <provider selected="true" editor-type-id="text-editor">
-            <state relative-caret-position="4914">
-              <caret line="273" column="91" selection-start-line="273" selection-start-column="91" selection-end-line="273" selection-end-column="91" />
+            <state relative-caret-position="4950">
+              <caret line="275" column="69" selection-start-line="275" selection-start-column="69" selection-end-line="275" selection-end-column="69" />
               <folding />
             </state>
           </provider>
@@ -718,11 +716,13 @@
       <workItem from="1479644395397" duration="1305000" />
       <workItem from="1479646059768" duration="3792000" />
       <workItem from="1479719418017" duration="21000" />
+      <workItem from="1479827623732" duration="72000" />
+      <workItem from="1479827841530" duration="2792000" />
     </task>
     <servers />
   </component>
   <component name="TimeTrackingManager">
-    <option name="totallyTimeSpent" value="194860000" />
+    <option name="totallyTimeSpent" value="197724000" />
   </component>
   <component name="ToolWindowManager">
     <frame x="75" y="52" width="1291" height="716" extended-state="0" />
@@ -1101,8 +1101,8 @@
     <entry file="file://$PROJECT_DIR$/include/KalmanFilter.h" />
     <entry file="file://$PROJECT_DIR$/src/fall_detection_mod.cpp">
       <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="18">
-          <caret line="156" column="0" selection-start-line="156" selection-start-column="0" selection-end-line="156" selection-end-column="0" />
+        <state relative-caret-position="383">
+          <caret line="623" column="13" selection-start-line="623" selection-start-column="13" selection-end-line="623" selection-end-column="13" />
           <folding />
         </state>
       </provider>
@@ -1137,8 +1137,8 @@
     </entry>
     <entry file="file://$PROJECT_DIR$/include/fall_detection_mod.h">
       <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="4914">
-          <caret line="273" column="91" selection-start-line="273" selection-start-column="91" selection-end-line="273" selection-end-column="91" />
+        <state relative-caret-position="4950">
+          <caret line="275" column="69" selection-start-line="275" selection-start-column="69" selection-end-line="275" selection-end-column="69" />
           <folding />
         </state>
       </provider>

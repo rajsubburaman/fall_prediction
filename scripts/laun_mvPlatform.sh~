@@ -36,4 +36,4 @@ while [ "$Feature_ext" = "n" ]; do
 sleep 2;
 read -p "Image feature extracted successfully (y/n): " Feature_ext;
 done     
-read -p "Simulation complete, stop the controller: "; text2
+read -p "Simulation complete, stop the controller: " text2
