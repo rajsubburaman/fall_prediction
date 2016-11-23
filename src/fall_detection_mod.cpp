@@ -109,11 +109,11 @@ void fall_detection_mod::init_Param()
     h_frate = 5; h_frate_ac = 5; h_frate_zmp = 21; Pfrate = 5; h_frate_of = 31;
     m_frate = 5; m_frate_zmp = 21; m_frate_of = 31;
 
-    cg_wt = 0.25;//0.175; 0.25 0.3125
-    zmp_wt = 0.0625;//0.05; 0.125 0.0625
-    imu_wt = 0.1560;//0.125; 0.24 0.25
-    con_wt = 0.2815;//0.4; 0.21 0.25
-    vis_wt = 0.25;//0.25; 0.175 0.1250// 0.3, 0.1, 0.3, 0.3
+    cg_wt = 0.25;//0.175; 0.25 0.3125 0.25
+    zmp_wt = 0.15;//0.05; 0.125 0.0625 0.0625
+    imu_wt = 0.19;//0.125; 0.24 0.25 0.1560
+    con_wt = 0.23;//0.4; 0.21 0.25 0.28125
+    vis_wt = 0.18;//0.25; 0.175 0.1250 0.25// 0.3, 0.1, 0.3, 0.3
 
     threshold_set = 0;
     dist_dir = 0;
@@ -1852,7 +1852,7 @@ void fall_detection_mod::Extract_data()
         //std::cout<<"Q values: "<<Q_sense.transpose()<<std::endl;
         //std::cout<<"Qd values: "<<Qd_sense.transpose()<<std::endl;
         robot1->Get_COG(Q_sense,Qd_sense,rob_mass,robCOM);
-        if(((std::abs(Qd_sense[3])>0.3)&&(std::abs(Q_sense[3])>0.1))||((std::abs(Qd_sense[4])>0.3)&&(std::abs(Q_sense[4])>0.1)))
+        if(((std::abs(Q_sense[3])>0.05))||((std::abs(Q_sense[4])>0.05)))
         robCOM = robCOM;
         else
             robCOM = robCOM - Q_sense.head(3);
@@ -1864,6 +1864,7 @@ void fall_detection_mod::Extract_data()
 
         CoG_Acc.setZero(3);
         CoG_Acc = (CoG_vel-CoG_vel_dt)/dt;
+        std::cout<<"COG accel: "<<CoG_Acc.transpose()<<std::endl;
         robot1->Get_ZMP(robCOM,CoG_Acc,rob_ZMP);
 
         /* if(rob_filtData.filt_CGvel.size()>=49)
@@ -2901,7 +2902,7 @@ void fall_detection_mod::Publish_data()
             std::cout<<"Total impulse applied: "<<impulse<<std::endl;
             impulse = 0.0;
         }*/
-        print_falldata("/home/rajesh/catkin_ws/devel/lib/fall_detection/Fall_PredDet211116_MVT_5SN.txt");
+        print_falldata("/home/rajesh/catkin_ws/devel/lib/fall_detection/Fall_PredDet231116_MVR_5SN.txt");
         std::cout<<"Enters the fall detection module"<<std::endl;
     }
 
