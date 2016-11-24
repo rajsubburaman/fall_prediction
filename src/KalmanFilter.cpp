@@ -171,8 +171,8 @@ double kalmanFilter::measurement_update()
     std::cout<<"xk_: "<<xk_.transpose()<<std::endl;
     std::cout<<"xk: "<<xk.transpose()<<std::endl;
     std::cout<<"xk (sum): "<<xk.sum()<<std::endl;
-    std::cout<<"Foot fall indicator: "<<xk.sum()/(xk.size())<<std::endl;
+    std::cout<<"Foot fall indicator: "<<xk.sum()/(xk.size()-1)<<std::endl;
     Pk_1 = Pk;
-    return(xk.sum()/(xk.size()));
+    return(xk.sum()/(xk.size()-2));
 }
 

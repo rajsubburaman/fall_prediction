@@ -610,7 +610,7 @@ void fall_detection_mod::motion_vec(Vector4d &v_angle)
         //  dist_vel = rob_filtData.filt_CGvel.row(vel_ind(velInd));
         //}
 
-        if((std::abs(CoG_vel(0))>=0.15)||(std::abs(CoG_vel(1))>=0.15))   // 0.5 m/s initially
+        if((std::abs(CoG_vel(0))>=0.05)||(std::abs(CoG_vel(1))>=0.05))   // 0.5 m/s initially
         {
             set_Vel = CoG_vel;
             for(unsigned int i=0;i<4;i++)
@@ -2932,7 +2932,7 @@ void fall_detection_mod::Publish_data()
             std::cout<<"Total impulse applied: "<<impulse<<std::endl;
             impulse = 0.0;
         }*/
-        print_falldata("/home/rajesh/catkin_ws/devel/lib/fall_detection/Fall_PredDet_211116_KMF_MVT.txt");
+        print_falldata("/home/rajesh/catkin_ws/devel/lib/fall_detection/Fall_PredDet_231116_KMF_MVR.txt");
         std::cout<<"Enters the fall detection module"<<std::endl;
     }
 
