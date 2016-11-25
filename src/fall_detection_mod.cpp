@@ -109,7 +109,7 @@ void fall_detection_mod::init_Param()
     h_frate = 5; h_frate_ac = 5; h_frate_zmp = 21; Pfrate = 5; h_frate_of = 31;
     m_frate = 5; m_frate_zmp = 21; m_frate_of = 31;
 
-    cg_wt = 0.05;//0.175;  0.25   0.3125 0.25    0.25
+    cg_wt = 0.0;//0.175;  0.25   0.3125 0.25    0.25
     zmp_wt = 0.0;//0.05;  0.125  0.0625 0.0625 0.15
     imu_wt = 0.275;//0.125; 0.24   0.25   0.1560  0.19
     con_wt = 0.4;//0.4;   0.21   0.25   0.2812  0.23
@@ -774,9 +774,9 @@ void fall_detection_mod::det_montime()
 
         double nvel = 0.0;
         if(temp_imp_vel.col(0).maxCoeff()>=temp_imp_vel.col(1).maxCoeff())
-            nvel = normalize_vel(temp_imp_vel.col(0).maxCoeff(),0.65,0.15);  // 0.65
+            nvel = normalize_vel(temp_imp_vel.col(0).maxCoeff(),1.05,0.15);  // 0.65
         else if (temp_imp_vel.col(1).maxCoeff()>=temp_imp_vel.col(0).maxCoeff())
-            nvel = normalize_vel(temp_imp_vel.col(1).maxCoeff(),0.65,0.15);
+            nvel = normalize_vel(temp_imp_vel.col(1).maxCoeff(),1.05,0.15);
         int prd = 100;
         if(((dist_dir==21))||((dist_dir==23))||((dist_dir==41))||((dist_dir==43))||(dist_dir==3))
             prd=200;
@@ -878,7 +878,7 @@ double fall_detection_mod::normIndiv_ind(const VectorXd &pos_ind, const VectorXd
     VectorXd indiv_norm = VectorXd::Zero(5);
     VectorXd m_ind = VectorXd::Zero(5);
     VectorXd ind_wt = VectorXd::Zero(5);
-    m_ind << 4.0, 2.0, 3.0, 6.0, 1.5;
+    m_ind << 4.0, 2.0, 3.0, 6.75, 2.0;
 
     ind_wt(0) = cg_wt; ind_wt(1) = zmp_wt; ind_wt(2) = imu_wt;
     ind_wt(3) = con_wt; ind_wt(4) = vis_wt;
