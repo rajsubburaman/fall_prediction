@@ -87,6 +87,7 @@ void fall_detection_mod::init_Param()
     IMU_sense = VectorXd::Zero(10);
     L_FT_sense = VectorXd::Zero(6);
     R_FT_sense = VectorXd::Zero(6);
+    zk_vec = VectorXd::Zero(4);
     xk_1 = VectorXd::Zero(6);
     CoG_vel_dt.setZero(3);
     set_Vel.setZero(3);
@@ -785,9 +786,9 @@ void fall_detection_mod::det_montime()
 
         double nvel = 0.0;
         if(temp_imp_vel.col(0).maxCoeff()>=temp_imp_vel.col(1).maxCoeff())
-            nvel = normalize_vel(temp_imp_vel.col(0).maxCoeff(),0.85,0.15);
+            nvel = normalize_vel(temp_imp_vel.col(0).maxCoeff(),0.65,0.15);   // 0.85 for MVR
         else if (temp_imp_vel.col(1).maxCoeff()>=temp_imp_vel.col(0).maxCoeff())
-            nvel = normalize_vel(temp_imp_vel.col(1).maxCoeff(),0.85,0.15);
+            nvel = normalize_vel(temp_imp_vel.col(1).maxCoeff(),0.65,0.15); // 0.85 for MVR
         int prd = 100;
         if(((dist_dir==21))||((dist_dir==23))||((dist_dir==41))||((dist_dir==43))||(dist_dir==3))
             prd=200;
@@ -874,27 +875,50 @@ double fall_detection_mod::normalize_ind(const double &IMU_ind, const double &CO
 // Optimally combining the individual indicators and normalizing the sum to 1
 double fall_detection_mod::normIndiv_ind(const VectorXd &pos_ind, const VectorXd &neg_ind)
 {
+
+    VectorXd sum_ind = VectorXd::Zero(pos_ind.size());
+    for(unsigned int i=0;i<sum_ind.size();i++)
+    {
+        if(pos_ind(i)>neg_ind(i))
+            sum_ind(i) = pos_ind(i);
+        else if(neg_ind(i)>pos_ind(i))
+            sum_ind(i) = neg_ind(i);
+        else
+            sum_ind(i) = pos_ind(i);
+    }
+
     VectorXd indiv_ind = VectorXd::Zero(5);
     double norm_ind;
     VectorXd indiv_norm = VectorXd::Zero(5);
     VectorXd m_ind = VectorXd::Zero(5);
     VectorXd ind_wt = VectorXd::Zero(5);
-    m_ind << 4.0, 3.0, 4.0, 6.0, 2.0;
+    m_ind << 4.0, 2.0, 3.0, 6.0, 2.0;
 
     ind_wt(0) = cg_wt; ind_wt(1) = zmp_wt; ind_wt(2) = imu_wt;
     ind_wt(3) = con_wt; ind_wt(4) = vis_wt;
 
 
-    indiv_ind(0) = pos_ind.head(4).sum()+neg_ind.head(4).sum();
+    /*indiv_ind(0) = pos_ind.head(4).sum()+neg_ind.head(4).sum();
     indiv_ind(1) = pos_ind.segment(4,2).sum()+neg_ind.segment(4,2).sum();
     indiv_ind(2) = pos_ind.segment(6,4).sum()+neg_ind.segment(6,4).sum();
     indiv_ind(3) = pos_ind.segment(10,6).sum()+neg_ind.segment(10,6).sum();
-    indiv_ind(4) = pos_ind.tail(2).sum()+neg_ind.tail(2).sum();
+    indiv_ind(4) = pos_ind.tail(2).sum()+neg_ind.tail(2).sum();*/
+
+    indiv_ind(0) = sum_ind.head(4).sum();
+    indiv_ind(1) = sum_ind.segment(4,2).sum();
+    indiv_ind(2) = sum_ind.segment(6,4).sum();
+    indiv_ind(3) = sum_ind.segment(10,6).sum();
+    indiv_ind(4) = sum_ind.tail(2).sum();
+
     std::cout<<"Ind weights: "<<ind_wt.transpose()<<std::endl;
     std::cout<<"Indiv_ind: "<<indiv_ind.transpose()<<std::endl;
     for(unsigned int j=0; j<5; j++)
     {
         indiv_norm(j) = indiv_ind(j)/m_ind(j);
+        if(j<3)
+            zk_vec(j) = indiv_norm(j);
+        if(j>3)
+            zk_vec(j-1) = indiv_norm(j);
         if(indiv_norm(j)>1.0)
             indiv_norm(j) = 1.0;
         indiv_norm(j) = indiv_norm(j)*ind_wt(j);
@@ -1818,8 +1842,8 @@ void fall_detection_mod::Extract_data()
         double rob_mass;
         robCOM.setZero(3);
 
-        BPdata = sen_baseSt.pose[2];
-        BOdata = sen_baseSt.twist[2];
+        BPdata = sen_baseSt.pose[1];
+        BOdata = sen_baseSt.twist[1];
 
         Vector4d _Quat(0.0,0.0,0.0,0.0); Vector3d _Eul(0.0,0.0,0.0);
 
@@ -2799,14 +2823,14 @@ void fall_detection_mod::Filter_data()
         std::cout<<"tempV: "<<tempV.sum()<<std::endl;
 
 
-        //fallData.FallIndicator = normIndiv_ind(tempV1, tempV2);
+        fallData.FallIndicator = normIndiv_ind(tempV1, tempV2);
         //fallData.FallIndicator = trigger;
 
 
         // Kalman Filter update
 
         xk_1 = tempV.segment(10,6);
-        VectorXd zk_vec = VectorXd::Zero(12);
+        /*VectorXd zk_vec = VectorXd::Zero(12);
         zk_vec.head(10) = tempV.head(10);
         zk_vec.tail(2) = tempV.tail(2);
         double val = 0.0;
@@ -2817,7 +2841,7 @@ void fall_detection_mod::Filter_data()
             val = zk_vec.maxCoeff(&val_ind);
             if(val>1.0)
                 zk_vec(val_ind)=1.0;
-        }
+        }*/
 
 
         fp_kalman_filt->construct_predMeasMat(zk_vec);
@@ -2932,7 +2956,7 @@ void fall_detection_mod::Publish_data()
             std::cout<<"Total impulse applied: "<<impulse<<std::endl;
             impulse = 0.0;
         }*/
-        print_falldata("/home/rajesh/catkin_ws/devel/lib/fall_detection/Fall_PredDet_231116_KMF_MVR.txt");
+        //print_falldata("/home/rajesh/catkin_ws/devel/lib/fall_detection/Fall_PredDet_231116_KMF_MVR.txt");
         std::cout<<"Enters the fall detection module"<<std::endl;
     }
 

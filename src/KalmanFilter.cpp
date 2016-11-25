@@ -72,7 +72,7 @@ void kalmanFilter::construct_procNoiseMat(const char *filename) {
 
 void kalmanFilter::construct_measNoiseMat(const char *filename) {
     //R = MatrixXd::Identity(A.rows(),A.rows());
-    R = MatrixXd::Identity(12,12);
+    R = MatrixXd::Identity(4,4);
 
 
     std::string line;
@@ -171,8 +171,8 @@ double kalmanFilter::measurement_update()
     std::cout<<"xk_: "<<xk_.transpose()<<std::endl;
     std::cout<<"xk: "<<xk.transpose()<<std::endl;
     std::cout<<"xk (sum): "<<xk.sum()<<std::endl;
-    std::cout<<"Foot fall indicator: "<<xk.sum()/(xk.size()-1)<<std::endl;
+    std::cout<<"Foot fall indicator: "<<xk.sum()/(xk.size())<<std::endl;
     Pk_1 = Pk;
-    return(xk.sum()/(xk.size()-2));
+    return(xk.sum()/(xk.size()));
 }
 
