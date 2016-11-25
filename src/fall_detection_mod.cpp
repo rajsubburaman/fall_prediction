@@ -786,9 +786,9 @@ void fall_detection_mod::det_montime()
 
         double nvel = 0.0;
         if(temp_imp_vel.col(0).maxCoeff()>=temp_imp_vel.col(1).maxCoeff())
-            nvel = normalize_vel(temp_imp_vel.col(0).maxCoeff(),0.65,0.15);   // 0.85 for MVR
+            nvel = normalize_vel(temp_imp_vel.col(0).maxCoeff(),1.05,0.15);   // 0.85 for MVR
         else if (temp_imp_vel.col(1).maxCoeff()>=temp_imp_vel.col(0).maxCoeff())
-            nvel = normalize_vel(temp_imp_vel.col(1).maxCoeff(),0.65,0.15); // 0.85 for MVR
+            nvel = normalize_vel(temp_imp_vel.col(1).maxCoeff(),1.05,0.15); // 0.85 for MVR
         int prd = 100;
         if(((dist_dir==21))||((dist_dir==23))||((dist_dir==41))||((dist_dir==43))||(dist_dir==3))
             prd=200;
@@ -915,12 +915,13 @@ double fall_detection_mod::normIndiv_ind(const VectorXd &pos_ind, const VectorXd
     for(unsigned int j=0; j<5; j++)
     {
         indiv_norm(j) = indiv_ind(j)/m_ind(j);
+
+        if(indiv_norm(j)>1.0)
+            indiv_norm(j) = 1.0;
         if(j<3)
             zk_vec(j) = indiv_norm(j);
         if(j>3)
             zk_vec(j-1) = indiv_norm(j);
-        if(indiv_norm(j)>1.0)
-            indiv_norm(j) = 1.0;
         indiv_norm(j) = indiv_norm(j)*ind_wt(j);
     }
     norm_ind = indiv_norm.sum();
@@ -2613,7 +2614,7 @@ void fall_detection_mod::Filter_data()
         /*temp_d = lft_force_grad.minCoeff();
         Set_fallindD(temp(2),min_thres.LftF_grad,"leq");
         temp_d = 0.0;*/
-//        std::cout<<"Filtering contact area !!"<<std::endl;
+//      std::cout<<"Filtering contact area !!"<<std::endl;
         filter_dataV(rob_unfiltData.ufilt_lft_conArea,h_frate_ac,h_frate_ac,rob_filtData.filt_lft_conArea);
         /*std::cout<<"Unfiltered contact area (Left Foot): "<<std::endl;
         for(unsigned int k=0;k<50;k++)
@@ -2624,20 +2625,17 @@ void fall_detection_mod::Filter_data()
         //std::cout<<"Filtered contact area (Left foot): "<<std::endl;
         //std::cout<<rob_filtData.filt_lft_conArea.transpose()<<std::endl;
         //temp_d = rob_filtData.filt_lft_conArea.minCoeff();
-        temp_d2 = sDeviation(rob_filtData.filt_lft_conArea.tail(con_dat_size));
+        /*temp_d2 = sDeviation(rob_filtData.filt_lft_conArea.tail(con_dat_size));
         double meanA = 0.0;
         meanA = (rob_filtData.filt_lft_conArea.tail(con_dat_size).sum())/con_dat_size;//rob_filtData.filt_lft_conArea.size();
-        std::cout<<"Mean area: "<<meanA<<std::endl;
+        std::cout<<"Mean area: "<<meanA<<std::endl;*/
         //Get_footFallindD(temp_d,min_thres.LftF_grad,max_thres.LftF_grad,temp_d2,
         //                 max_thres.Lft_area_lmt,meanA);
 
-        //xk_1(1)=normalize_data(temp_d,max_thres.LftF_grad,min_thres.LftF_grad);
+
         footThres.row(1)<<max_thres.LftF_grad,min_thres.LftF_grad;
 
-        /*xk_1(2) = std::exp(-meanA/0.0512);;
-        footThres.row(2)<<0.0512,0.01;
-        xk_1(3) = std::exp(1.5*((temp_d2-max_thres.Rft_area_lmt)/max_thres.Rft_area_lmt));
-        footThres.row(3)<<max_thres.Lft_area_lmt,-0.001;*/
+
         //Set_fallindD(temp_d,max_thres.Lft_area_lmt,"leq");
 
         temp_d = 0.0;
@@ -2711,16 +2709,19 @@ void fall_detection_mod::Filter_data()
         double mean_robA = rob_footArea.tail(con_dat_size).sum()/con_dat_size;
         std::cout<<"Robot mean contact area: "<<mean_robA<<std::endl;
         Set_fallindD(mean_robA,0.0512,1,"leq");
-
-        temp_d2 = sDeviation(rob_footArea.tail(con_dat_size));
-        Set_fallindD(temp_d2,max_thres.Rft_area_lmt,1,"leq");
-
-        /*xk_1(5)= normalize_data(temp_d,max_thres.RftF_grad,min_thres.RftF_grad);
-        footThres.row(5)<<max_thres.RftF_grad,min_thres.RftF_grad;
-        xk_1(6) = std::exp(-meanA/0.0512);
-        footThres.row(6)<<0.0512,0.01;
-        xk_1(7) = std::exp(1.5*((temp_d2-max_thres.Rft_area_lmt)/max_thres.Rft_area_lmt));
-        footThres.row(7)<<max_thres.Rft_area_lmt,-0.001;*/
+        std::vector<unsigned int> nPCon;
+        nPCon = robot1->Extract_indices(rob_footArea.tail(con_dat_size*3),0.2*0.0512,"leq");
+        std::cout<<"No. point contacts: "<<nPCon.size()<<std::endl;
+        //temp_d2 = sDeviation(rob_footArea.tail(con_dat_size));
+        //Set_fallindD(temp_d2,max_thres.Rft_area_lmt,1,"leq");
+        temp_d2 = nPCon.size()/(con_dat_size*3);
+        nPCon.clear();
+        double pcon_thres;
+        if(max_thres.Rfq_Con>=max_thres.Lfq_Con)
+            pcon_thres = max_thres.Rfq_Con;
+        else
+            pcon_thres = max_thres.Lfq_Con;
+        Set_fallindD(temp_d2,pcon_thres,1,"geq");
 
         temp_d = 0.0;
 

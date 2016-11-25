@@ -163,6 +163,11 @@ double kalmanFilter::measurement_update()
     temp_xk = MatrixXd::Zero(1,xk.size());
     temp_xk.row(0) = xk;
     xk = temp_xk.cwiseAbs();
+    for (unsigned int j=0;j<xk.size();j++)
+    {
+        if(xk(j)>1)
+            xk(j) = 1.0;
+    }
 
     MatrixXd Iden;
     Iden = MatrixXd::Identity(A.rows(),A.rows());

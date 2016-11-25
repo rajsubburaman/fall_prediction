@@ -34,9 +34,9 @@ LfeetArea
 RfeetArea
 0.0000
 Lfqcon
-0.8932
+0.05
 Rfqcon
-0.8174
+0.05
 LftFgrad
 4.1195
 RftFgrad
