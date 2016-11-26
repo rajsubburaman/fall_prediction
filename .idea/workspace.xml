@@ -81,15 +81,6 @@
       <change type="DELETED" beforePath="$PROJECT_DIR$/scripts/falldata_05_3000F_50.rtp" afterPath="" />
       <change type="DELETED" beforePath="$PROJECT_DIR$/scripts/falldata_05_6000R.rtp" afterPath="" />
       <change type="DELETED" beforePath="$PROJECT_DIR$/scripts/falldata_0_05.rtp" afterPath="" />
-      <change type="MODIFICATION" beforePath="$PROJECT_DIR$/.idea/workspace.xml" afterPath="$PROJECT_DIR$/.idea/workspace.xml" />
-      <change type="MODIFICATION" beforePath="$PROJECT_DIR$/src/KalmanFilter.cpp" afterPath="$PROJECT_DIR$/src/KalmanFilter.cpp" />
-      <change type="MODIFICATION" beforePath="$PROJECT_DIR$/src/fall_detection_mod.cpp" afterPath="$PROJECT_DIR$/src/fall_detection_mod.cpp" />
-      <change type="MODIFICATION" beforePath="$PROJECT_DIR$/src/max_Tlimit_101116S1.txt" afterPath="$PROJECT_DIR$/src/max_Tlimit_101116S1.txt" />
-      <change type="MODIFICATION" beforePath="$PROJECT_DIR$/src/max_Tlimit_101116S2.txt" afterPath="$PROJECT_DIR$/src/max_Tlimit_101116S2.txt" />
-      <change type="MODIFICATION" beforePath="$PROJECT_DIR$/src/max_Tlimit_101116S3.txt" afterPath="$PROJECT_DIR$/src/max_Tlimit_101116S3.txt" />
-      <change type="MODIFICATION" beforePath="$PROJECT_DIR$/src/max_Tlimit_101116S4.txt" afterPath="$PROJECT_DIR$/src/max_Tlimit_101116S4.txt" />
-      <change type="MODIFICATION" beforePath="$PROJECT_DIR$/src/min_Tlimit_101116S3.txt" afterPath="$PROJECT_DIR$/src/min_Tlimit_101116S3.txt" />
-      <change type="MODIFICATION" beforePath="$PROJECT_DIR$/src/min_Tlimit_101116S4.txt" afterPath="$PROJECT_DIR$/src/min_Tlimit_101116S4.txt" />
     </list>
     <ignored path="fall_detection.iws" />
     <ignored path=".idea/workspace.xml" />
@@ -122,8 +113,8 @@
       <file leaf-file-name="KalmanFilter.cpp" pinned="false" current-in-tab="true">
         <entry file="file://$PROJECT_DIR$/src/KalmanFilter.cpp">
           <provider selected="true" editor-type-id="text-editor">
-            <state relative-caret-position="399">
-              <caret line="182" column="0" selection-start-line="182" selection-start-column="0" selection-end-line="182" selection-end-column="0" />
+            <state relative-caret-position="165">
+              <caret line="169" column="5" selection-start-line="169" selection-start-column="5" selection-end-line="169" selection-end-column="5" />
               <folding>
                 <element signature="e#0#25#0" expanded="true" />
               </folding>
@@ -726,12 +717,12 @@
       <workItem from="1479827841530" duration="2792000" />
       <workItem from="1479917311027" duration="3983000" />
       <workItem from="1480064510459" duration="8090000" />
-      <workItem from="1480085538295" duration="7199000" />
+      <workItem from="1480085538295" duration="7799000" />
     </task>
     <servers />
   </component>
   <component name="TimeTrackingManager">
-    <option name="totallyTimeSpent" value="216996000" />
+    <option name="totallyTimeSpent" value="217596000" />
   </component>
   <component name="ToolWindowManager">
     <frame x="65" y="-4" width="1301" height="772" extended-state="6" />
@@ -1152,8 +1143,8 @@
     </entry>
     <entry file="file://$PROJECT_DIR$/src/KalmanFilter.cpp">
       <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="399">
-          <caret line="182" column="0" selection-start-line="182" selection-start-column="0" selection-end-line="182" selection-end-column="0" />
+        <state relative-caret-position="165">
+          <caret line="169" column="5" selection-start-line="169" selection-start-column="5" selection-end-line="169" selection-end-column="5" />
           <folding>
             <element signature="e#0#25#0" expanded="true" />
           </folding>
