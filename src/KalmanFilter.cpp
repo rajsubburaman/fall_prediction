@@ -173,6 +173,10 @@ double kalmanFilter::measurement_update()
     std::cout<<"xk (sum): "<<xk.sum()<<std::endl;
     std::cout<<"Foot fall indicator: "<<xk.sum()/(xk.size()-1)<<std::endl;
     Pk_1 = Pk;
-    return(xk.sum()/(xk.size()-2));
+    double KM_ind;
+    KM_ind = xk.sum()/(xk.size()-2);
+    if(KM_ind>1)
+        KM_ind = 1.0;
+    return(KM_ind);
 }
 

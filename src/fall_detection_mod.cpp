@@ -375,9 +375,9 @@ void fall_detection_mod::print_MatV(const char* filename,const VectorXd &vec)
     outfile.open(filename, std::ios_base::app);
     for(unsigned int i=0;i<vec.size();i++)
     {
-        outfile << vec(i)<<"\n";
-
+        outfile << vec(i)<<" ";
     }
+    outfile<<"\n";
 }
 
 void fall_detection_mod::print_falldata(const char *filename)
@@ -2825,7 +2825,12 @@ void fall_detection_mod::Filter_data()
 
         fallData.FallIndicator = fp_kalman_filt->measurement_update();
         sen_indivInd(5) = fallData.FallIndicator;
-        //print_MatV("Sensor_FIndicators.txt",sen_indivInd);
+        for(unsigned int k=0;k<5;k++)
+        {
+            if(sen_indivInd(k)>1)
+                sen_indivInd(k) = 1;
+        }
+        print_MatV("Sensor_FIndicators_MVR.txt",sen_indivInd);
         //fallData.FallIndicator = normIndiv_ind(tempV1, tempV2);
         if((fallData.FallIndicator>=0.8)||(F_ind.size()>1))
             F_ind.push_back(fallData.FallIndicator);
@@ -2932,8 +2937,8 @@ void fall_detection_mod::Publish_data()
             std::cout<<"Total impulse applied: "<<impulse<<std::endl;
             impulse = 0.0;
         }*/
-        print_falldata("/home/rajesh/catkin_ws/devel/lib/fall_detection/Fall_PredDet_231116_KMF_MVR.txt");
-        std::cout<<"Enters the fall detection module"<<std::endl;
+        //print_falldata("/home/rajesh/catkin_ws/devel/lib/fall_detection/Fall_PredDet_231116_KMF_MVR.txt");
+        //std::cout<<"Enters the fall detection module"<<std::endl;
     }
 
     //print_MatVec("Pushing_Force_Mag.txt",Pforce_mag);
