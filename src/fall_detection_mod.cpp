@@ -2705,17 +2705,64 @@ void fall_detection_mod::Filter_data()
         double trigger = 0.0;
         //for (unsigned int i=0; i<2; i++)
         //{
-        bool out_polyg = robot1->supPolyg_filter(rob_SupPolygon,robCOM);
-        /*if (out_polyg==1)
-            trigger = 1;
+        bool out_polyg = robot1->supPolyg_filter(rob_SupPolygon,Capture_point);
+
+        if (out_polyg==1)
+        {
+            double xmax, xmin, ymax, ymin;
+            xmax = rob_SupPolygon.col(0).maxCoeff();
+            xmin = rob_SupPolygon.col(0).minCoeff();
+            ymax = rob_SupPolygon.col(1).maxCoeff();
+            ymin = rob_SupPolygon.col(1).minCoeff();
+            Vector3d c_pt(0.0,0.0,0.0);
+            c_pt = rob_SupPolygon.colwise().sum();
+            c_pt = c_pt/rob_SupPolygon.rows();
+            c_pt = c_pt.cwiseAbs();
+            if (std::abs(CoG_vel(0)) >= std::abs(CoG_vel(1)))
+            {
+                if ((xmax - xmin) <= 0.02)
+                {
+                    if ((xmax > 0.0) && (xmin > 0.0))
+                        trigger = std::exp(((Capture_point[0] - xmax) / xmax));
+                    else if ((xmax < 0.0) && (xmin < 0.0))
+                        trigger = std::exp((-Capture_point[1]/xmin) / 3.5);
+                }
+                else
+                    trigger = std::exp(((std::abs(Capture_point[0])-c_pt(0))/c_pt(0)));
+            }
+            else if (std::abs(CoG_vel(1)) > std::abs(CoG_vel(0)))
+            {
+                if ((ymax - ymin) <= 0.02)
+                {
+                    if ((ymax > 0.0) && (ymin > 0.0))
+                        trigger = std::exp(((Capture_point[0] - ymax) / ymax));
+                    else if ((ymax < 0.0) && (ymin < 0.0))
+                        trigger = std::exp((-Capture_point[1] / ymin) / 3.5);
+                }
+                else
+                    trigger = trigger = std::exp(((std::abs(Capture_point[1])-c_pt(1))/c_pt(1)));;
+            }
+            else
+            {
+             trigger = 1;
+             std::cout<<"Enters else loop condition !!!"<<std::endl;
+            }
+            if(trigger>1)
+                trigger = 1;
+
+        }
         else
-            trigger = 0;*/
+        {
+            trigger = 0;
+        }
+
         //trigger = trigger + normalize_data(Capture_point[i],Lf_conPos_Uthres[i],Rf_conPos_Lthres[i]);
         //trigger = trigger + normalize_data(Capture_point[i],Rf_conPos_Uthres[i],Rf_conPos_Lthres[i]);
         //}
         std::cout<<"Rf_conPos_Lthres: "<<Rf_conPos_Lthres.transpose()<<std::endl;
         std::cout<<"Lf_conPos_Uthres: "<<Lf_conPos_Uthres.transpose()<<std::endl;
         std::cout<<"rob_supPolygon size: "<<rob_SupPolygon.rows()<<"x"<<rob_SupPolygon.cols()<<std::endl;
+        std::cout<<"rob_supPolygon: "<<rob_SupPolygon<<std::endl;
         rvizD.CoG[2] = rob_SupPolygon.col(2).minCoeff();
         rvizD.CapPoint[2] = rob_SupPolygon.col(2).minCoeff();
         rviz_pub.publish(rvizD);
@@ -2795,7 +2842,7 @@ void fall_detection_mod::Filter_data()
 
 
         fallData.FallIndicator = normIndiv_ind(tempV1, tempV2);
-        //fallData.FallIndicator = trigger;
+        fallData.FallIndicator = trigger;
         if((fallData.FallIndicator>=0.8)||(F_ind.size()>1))
             F_ind.push_back(fallData.FallIndicator);
         Max_fall_indicator.clear();
@@ -2902,7 +2949,7 @@ void fall_detection_mod::Publish_data()
             std::cout<<"Total impulse applied: "<<impulse<<std::endl;
             impulse = 0.0;
         }*/
-        print_falldata("/home/rajesh/catkin_ws/devel/lib/fall_detection/Fall_PredDet231116_MVR_5SN.txt");
+        print_falldata("/home/rajesh/catkin_ws/devel/lib/fall_detection/Fall_PredDet261116_CAP_FPS_MVR.txt");
         std::cout<<"Enters the fall detection module"<<std::endl;
     }
 
