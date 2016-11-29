@@ -375,9 +375,9 @@ void fall_detection_mod::print_MatV(const char* filename,const VectorXd &vec)
     outfile.open(filename, std::ios_base::app);
     for(unsigned int i=0;i<vec.size();i++)
     {
-        outfile << vec(i)<<"\n";
-
+        outfile << vec(i)<<" ";
     }
+    outfile<<"\n";
 }
 
 void fall_detection_mod::print_falldata(const char *filename)
@@ -2783,6 +2783,12 @@ void fall_detection_mod::Filter_data()
         sen_indivInd(3) = (tempV1.segment(10,6).sum()+tempV2.segment(10,6).sum())/6.0;
         sen_indivInd(4) = (tempV1.tail(2).sum()+tempV2.tail(2).sum())/2.0;
 
+        for(unsigned int k=0;k<5;k++)
+        {
+            if(sen_indivInd(k)>1)
+                sen_indivInd(k) = 1;
+        }
+
         //std::cout<<"Indicator size: "<<tempV.size()<<std::endl;
         std::cout<<"/************* Max-Min Indicator **************/"<<std::endl;
         std::cout<<"tempV1: "<<tempV1.transpose()<<std::endl;
@@ -2816,7 +2822,7 @@ void fall_detection_mod::Filter_data()
 
         fallData.FallIndicator = fp_kalman_filt->measurement_update();
         sen_indivInd(5) = fallData.FallIndicator;
-        //print_MatV("Sensor_FIndicators.txt",sen_indivInd);
+        print_MatV("Sensor_FIndicators_Wnoise.txt",sen_indivInd);
         //fallData.FallIndicator = normIndiv_ind(tempV1, tempV2);
         if((fallData.FallIndicator>=0.8)||(F_ind.size()>1))
             F_ind.push_back(fallData.FallIndicator);
