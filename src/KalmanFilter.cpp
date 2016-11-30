@@ -104,6 +104,11 @@ void kalmanFilter::construct_predMeasMat(const VectorXd &zk_vec) {
     std::cout<<"zk: "<<std::endl;
     std::cout<<zk.transpose()<<std::endl;
     zk = zk_vec;
+    for(unsigned int i=0;i<4;i++)
+    {
+        if(zk(i)>1.0)
+            zk(i) = 1.0;
+    }
 
     double H_val = 1.0/A.rows();
     std::cout<<"H_val: "<<H_val<<std::endl;
