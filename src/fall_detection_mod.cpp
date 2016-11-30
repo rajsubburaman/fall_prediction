@@ -151,8 +151,8 @@ void fall_detection_mod::init_Param()
     fp_kalman_filt->construct_sysDynMat();
     double ini_val = 1;
     fp_kalman_filt->initialize_covMat(ini_val);
-    fp_kalman_filt->construct_procNoiseMat("/home/rajesh/catkin_ws/src/fall_detection/src/fp_noise_param.txt");
-    fp_kalman_filt->construct_measNoiseMat("/home/rajesh/catkin_ws/src/fall_detection/src/sen3_noise_param.txt");
+    fp_kalman_filt->construct_procNoiseMat("/home/rajesh/catkin_ws/src/fall_detection/src/fp_noise_param_added.txt");
+    fp_kalman_filt->construct_measNoiseMat("/home/rajesh/catkin_ws/src/fall_detection/src/sen3_noise_param_added.txt");
 }
 
 // ROS Subscribers initialization
@@ -1851,13 +1851,13 @@ void fall_detection_mod::Extract_data()
         std::cout<<"Robot COM: "<<robCOM.transpose()<<std::endl;
 
         robot1->Get_COG_Velocity(Q_sense,Qd_sense,link_vel,CoG_vel);
-        //add_noise(CoG_vel,0.0,0.1);
+        add_noise(CoG_vel,0.0,0.1);
 
         CoG_Acc.setZero(3);
         CoG_Acc = (CoG_vel-CoG_vel_dt)/dt;
         robot1->Get_ZMP(robCOM,CoG_Acc,rob_ZMP);
 
-        //add_noise(robCOM,0.0,0.1);
+        add_noise(robCOM,0.0,0.1);
         std::cout<<"Robot COM (after adding noise): "<<robCOM.transpose()<<std::endl;
 
         det_montime();
@@ -1936,7 +1936,7 @@ void fall_detection_mod::Extract_data()
     tf::Matrix3x3(tfQt).getRPY(r,p,y,1);
     _Eul[0] = r; _Eul[1] = p; _Eul[2] = y;
 
-    //add_noise(_Eul,0.0,0.2);
+    add_noise(_Eul,0.0,0.2);
 
 
 
@@ -2830,7 +2830,7 @@ void fall_detection_mod::Filter_data()
             if(sen_indivInd(k)>1)
                 sen_indivInd(k) = 1;
         }
-        print_MatV("Sensor_FIndicators_MVR.txt",sen_indivInd);
+        //print_MatV("Sensor_FIndicators_MVR.txt",sen_indivInd);
         //fallData.FallIndicator = normIndiv_ind(tempV1, tempV2);
         if((fallData.FallIndicator>=0.8)||(F_ind.size()>1))
             F_ind.push_back(fallData.FallIndicator);
@@ -2937,7 +2937,7 @@ void fall_detection_mod::Publish_data()
             std::cout<<"Total impulse applied: "<<impulse<<std::endl;
             impulse = 0.0;
         }*/
-        //print_falldata("/home/rajesh/catkin_ws/devel/lib/fall_detection/Fall_PredDet_231116_KMF_MVR.txt");
+        print_falldata("/home/rajesh/catkin_ws/devel/lib/fall_detection/Fall_PredDet231116_MVR_KMF_Wnoise.txt");
         //std::cout<<"Enters the fall detection module"<<std::endl;
     }
 
