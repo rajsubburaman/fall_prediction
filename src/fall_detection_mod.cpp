@@ -109,11 +109,11 @@ void fall_detection_mod::init_Param()
     h_frate = 5; h_frate_ac = 5; h_frate_zmp = 21; Pfrate = 5; h_frate_of = 31;
     m_frate = 5; m_frate_zmp = 21; m_frate_of = 31;
 
-    cg_wt = 0.3125;//0.175; 0.25 0.3125 0.25
+    cg_wt = 0.25;//0.175; 0.25 0.3125 0.25
     zmp_wt = 0.0625;//0.05; 0.125 0.0625 0.0625
-    imu_wt = 0.25;//0.125; 0.24 0.25 0.1560
-    con_wt = 0.25;//0.4; 0.21 0.25 0.28125
-    vis_wt = 0.1250;//0.25; 0.175 0.1250 0.25// 0.3, 0.1, 0.3, 0.3
+    imu_wt = 0.1560;//0.125; 0.24 0.25 0.1560
+    con_wt = 0.2812;//0.4; 0.21 0.25 0.28125
+    vis_wt = 0.25;//0.25; 0.175 0.1250 0.25// 0.3, 0.1, 0.3, 0.3
 
     threshold_set = 0;
     dist_dir = 0;
@@ -1823,8 +1823,8 @@ void fall_detection_mod::Extract_data()
         double rob_mass;
         robCOM.setZero(3);
 
-        BPdata = sen_baseSt.pose[2];
-        BOdata = sen_baseSt.twist[2];
+        BPdata = sen_baseSt.pose[1];
+        BOdata = sen_baseSt.twist[1];
 
         Vector4d _Quat(0.0,0.0,0.0,0.0); Vector3d _Eul(0.0,0.0,0.0);
 
@@ -1860,7 +1860,7 @@ void fall_detection_mod::Extract_data()
         std::cout<<"Robot COM: "<<robCOM.transpose()<<std::endl;
 
         robot1->Get_COG_Velocity(Q_sense,Qd_sense,link_vel,CoG_vel);
-        add_noise(CoG_vel,0.0,0.1);
+        //add_noise(CoG_vel,0.0,0.1);
 
         CoG_Acc.setZero(3);
         CoG_Acc = (CoG_vel-CoG_vel_dt)/dt;
@@ -1873,7 +1873,7 @@ void fall_detection_mod::Extract_data()
             motion_vec(vec_angle);
         }*/
 
-        add_noise(robCOM,0.0,0.1);
+        //add_noise(robCOM,0.0,0.1);
         std::cout<<"Robot COM (after adding noise): "<<robCOM.transpose()<<std::endl;
 
         det_montime();
@@ -1951,7 +1951,7 @@ void fall_detection_mod::Extract_data()
     tfScalar r,p,y;
     tf::Matrix3x3(tfQt).getRPY(r,p,y,1);
     _Eul[0] = r; _Eul[1] = p; _Eul[2] = y;
-    add_noise(_Eul,0.0,0.2);
+    //add_noise(_Eul,0.0,0.2);
 
     fallData.orientation.clear();
     fallData.angular_vel.clear();
