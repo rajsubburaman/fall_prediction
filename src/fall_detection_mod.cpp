@@ -151,7 +151,7 @@ void fall_detection_mod::init_Param()
     fp_kalman_filt->construct_sysDynMat();
     double ini_val = 1;
     fp_kalman_filt->initialize_covMat(ini_val);
-    fp_kalman_filt->construct_procNoiseMat("/home/rajesh/catkin_ws/src/fall_detection/src/fp_noise_param_added.txt");
+    fp_kalman_filt->construct_procNoiseMat("/home/rajesh/catkin_ws/src/fall_detection/src/fp_noise_param.txt");
     fp_kalman_filt->construct_measNoiseMat("/home/rajesh/catkin_ws/src/fall_detection/src/sen3_noise_param_added.txt");
 }
 
@@ -1847,6 +1847,10 @@ void fall_detection_mod::Extract_data()
         std::cout<<"Q values: "<<Q_sense.transpose()<<std::endl;
         //std::cout<<"Qd values: "<<Qd_sense.transpose()<<std::endl;
         robot1->Get_COG(Q_sense,Qd_sense,rob_mass,robCOM);
+        /*if(((std::abs(Qd_sense[3])>0.15)&&(std::abs(Q_sense[3])>0.1))||((std::abs(Qd_sense[4])>0.15)&&(std::abs(Q_sense[4])>0.1)))
+            robCOM = robCOM;
+        else
+            robCOM = robCOM - Q_sense.head(3);*/
         //std::cout<<"--------Robot Mass: "<<rob_mass<<std::endl;
         std::cout<<"Robot COM: "<<robCOM.transpose()<<std::endl;
 
@@ -2932,7 +2936,7 @@ void fall_detection_mod::Publish_data()
             std::cout<<"Total impulse applied: "<<impulse<<std::endl;
             impulse = 0.0;
         }*/
-        print_falldata("/home/rajesh/catkin_ws/devel/lib/fall_detection/Fall_PredDet211116_KMF_MVT_Wnoise.txt");
+        print_falldata("/home/rajesh/catkin_ws/devel/lib/fall_detection/Fall_PredDet011216_KMF_MVT_Wnoise.txt");
         std::cout<<"Enters the fall detection module"<<std::endl;
     }
 

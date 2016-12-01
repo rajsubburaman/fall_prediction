@@ -81,7 +81,6 @@
       <change type="DELETED" beforePath="$PROJECT_DIR$/scripts/falldata_05_3000F_50.rtp" afterPath="" />
       <change type="DELETED" beforePath="$PROJECT_DIR$/scripts/falldata_05_6000R.rtp" afterPath="" />
       <change type="DELETED" beforePath="$PROJECT_DIR$/scripts/falldata_0_05.rtp" afterPath="" />
-      <change type="MODIFICATION" beforePath="$PROJECT_DIR$/.idea/workspace.xml" afterPath="$PROJECT_DIR$/.idea/workspace.xml" />
       <change type="MODIFICATION" beforePath="$PROJECT_DIR$/src/fall_detection_mod.cpp" afterPath="$PROJECT_DIR$/src/fall_detection_mod.cpp" />
     </list>
     <ignored path="fall_detection.iws" />
@@ -102,21 +101,21 @@
   </component>
   <component name="FileEditorManager">
     <leaf SIDE_TABS_SIZE_LIMIT_KEY="300">
-      <file leaf-file-name="fall_detection_mod.cpp" pinned="false" current-in-tab="false">
+      <file leaf-file-name="fall_detection_mod.cpp" pinned="false" current-in-tab="true">
         <entry file="file://$PROJECT_DIR$/src/fall_detection_mod.cpp">
           <provider selected="true" editor-type-id="text-editor">
-            <state relative-caret-position="355">
-              <caret line="1939" column="0" selection-start-line="1939" selection-start-column="0" selection-end-line="1939" selection-end-column="0" />
+            <state relative-caret-position="265">
+              <caret line="1850" column="28" selection-start-line="1850" selection-start-column="28" selection-end-line="1850" selection-end-column="28" />
               <folding />
             </state>
           </provider>
         </entry>
       </file>
-      <file leaf-file-name="KalmanFilter.cpp" pinned="false" current-in-tab="true">
+      <file leaf-file-name="KalmanFilter.cpp" pinned="false" current-in-tab="false">
         <entry file="file://$PROJECT_DIR$/src/KalmanFilter.cpp">
           <provider selected="true" editor-type-id="text-editor">
-            <state relative-caret-position="363">
-              <caret line="175" column="31" selection-start-line="175" selection-start-column="31" selection-end-line="175" selection-end-column="31" />
+            <state relative-caret-position="1215">
+              <caret line="165" column="0" selection-start-line="165" selection-start-column="0" selection-end-line="165" selection-end-column="0" />
               <folding>
                 <element signature="e#0#25#0" expanded="true" />
               </folding>
@@ -718,14 +717,15 @@
       <workItem from="1479827623732" duration="72000" />
       <workItem from="1479827841530" duration="2792000" />
       <workItem from="1480502554500" duration="767000" />
+      <workItem from="1480604186721" duration="1851000" />
     </task>
     <servers />
   </component>
   <component name="TimeTrackingManager">
-    <option name="totallyTimeSpent" value="198491000" />
+    <option name="totallyTimeSpent" value="200342000" />
   </component>
   <component name="ToolWindowManager">
-    <frame x="65" y="24" width="1301" height="744" extended-state="6" />
+    <frame x="65" y="24" width="1301" height="744" extended-state="7" />
     <editor active="true" />
     <layout>
       <window_info id="Project" active="false" anchor="left" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.24596465" sideWeight="0.5" order="0" side_tool="false" content_ui="combo" />
@@ -1099,14 +1099,6 @@
       </provider>
     </entry>
     <entry file="file://$PROJECT_DIR$/include/KalmanFilter.h" />
-    <entry file="file://$PROJECT_DIR$/src/fall_detection_mod.cpp">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="355">
-          <caret line="1939" column="0" selection-start-line="1939" selection-start-column="0" selection-end-line="1939" selection-end-column="0" />
-          <folding />
-        </state>
-      </provider>
-    </entry>
     <entry file="file://$PROJECT_DIR$/src/fall_detection_node.cpp">
       <provider selected="true" editor-type-id="text-editor">
         <state relative-caret-position="2124">
@@ -1143,11 +1135,19 @@
     </entry>
     <entry file="file://$PROJECT_DIR$/src/KalmanFilter.cpp">
       <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="363">
-          <caret line="175" column="31" selection-start-line="175" selection-start-column="31" selection-end-line="175" selection-end-column="31" />
+        <state relative-caret-position="1215">
+          <caret line="165" column="0" selection-start-line="165" selection-start-column="0" selection-end-line="165" selection-end-column="0" />
           <folding>
             <element signature="e#0#25#0" expanded="true" />
           </folding>
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/src/fall_detection_mod.cpp">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="265">
+          <caret line="1850" column="28" selection-start-line="1850" selection-start-column="28" selection-end-line="1850" selection-end-column="28" />
+          <folding />
         </state>
       </provider>
     </entry>
