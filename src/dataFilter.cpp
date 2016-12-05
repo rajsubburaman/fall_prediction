@@ -187,7 +187,6 @@ void dataFilter::hampel_sw(const VectorXd &y, const double &k, const double &t0,
         tempY0.setConstant((ind2-ind1+1),y0);
         //std::cout<<"tempY0: "<<std::endl;
         //std::cout<<tempY0.transpose()<<std::endl;
-        //std::cout<<"Problem is here !!"<<std::endl;
         tempY = MatrixXd::Zero(1,(ind2-ind1+1));
         tempY = y.segment(ind1,(ind2-ind1+1))-tempY0;
         tempY2.resize(tempY.cols());
@@ -198,15 +197,7 @@ void dataFilter::hampel_sw(const VectorXd &y, const double &k, const double &t0,
 
         diff = std::abs(y(i)-y0);
         S0 = t0*S0;
-        /*if((i>=0)&&(i<=5))
-        {
-        std::cout<<"--------------------"<<i<<"---------------------"<<std::endl;
-        std::cout<<"Median of tempY2: "<<median(tempY2)<<std::endl;
-        std::cout<<"S0: "<<S0<<std::endl;
-        std::cout<<"y(i): "<<y(i)<<std::endl;
-        std::cout<<"y(0): "<<y0<<std::endl;
-        std::cout<<"y(i)-y0: "<<diff<<std::endl;
-        }*/
+
         if(diff>S0)
         {
            //std::cout<<"changes the value: "<<i<<std::endl;
