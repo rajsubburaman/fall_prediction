@@ -793,7 +793,6 @@ void fall_detection_mod::det_montime()
             Mcon = 1;
         }
         std::cout<<"Fall monitoring period: "<<Mcon<<std::endl;
-
     }
     std::cout<<"/------------------------------------------------ end (det_montime) -------------------------------------/"<<std::endl;
 
