@@ -42,9 +42,11 @@ else
 fi
 read -p "Image feature extracted successfully (y/n): " Feature_ext;
 while [ "$Feature_ext" = "n" ]; do
-        (ps -u rajesh | grep fall_detection | tr -d " " | cut -d" " -f1 | cut -d "p" -f1 | tail -n1 | xargs kill; sleep 0.5);
-         ps -u rajesh | grep xterm | tr -d " " | cut -d" " -f1 | cut -d "p" -f1 | tail -n1 | xargs kill
-(rosnode cleanup; sleep 1);
+        #(ps -u rajesh | grep fall_detection | tr -d " " | cut -d" " -f1 | cut -d "p" -f1 | tail -n1 | xargs kill; sleep 0.5);
+         (rosnode kill /fall_detection_node; sleep 5);
+         #(ps aux | grep 'fall_detection' | cut -d " " -f5 | head -n1 | xargs kill; sleep 10);
+         (pgrep -f 'fall_detection fall_detection_node' | xargs kill; sleep 5);        
+(rosnode cleanup; sleep 2);
 (xterm -hold -e 'rosrun fall_detection fall_detection_node')&
 sleep 2;
 read -p "Image feature extracted successfully (y/n): " Feature_ext;
@@ -60,7 +62,7 @@ tdata=$(echo $pdata | sed -r 's/[.]+//g' | sed -r 's/[ ]+/_/g')
 export tdata="$tdata"
 read -p "Would you like to record the data (y/n): " Record_data;
 if [ "$Record_data" = "y" ]; then
-(xterm -hold -e 'rostopic echo -p /bigman/fall_data > /home/rajesh/catkin_ws/src/fall_detection/scripts/Scenario4_101116/falldata_$tdata.rtp')&
+(xterm -hold -e 'rostopic echo -p /bigman/fall_data > /home/rajesh/catkin_ws/src/fall_detection/scripts/Oflow_data/falldata_$tdata.rtp')&
 sleep 2;
 fi
 read -p "Apply disturbance (y/n): " text1;
@@ -71,13 +73,15 @@ sleep 0.5;
 read -p "Stop recording data and save the file (y/n): " Record_data;  
      if [ "$Record_data" = "y" ]; then
         (ps -u rajesh | grep rostopic | tr -d " " | cut -d" " -f1 | cut -d "p" -f1 | tail -n1 | xargs kill; sleep 0.5);
-         ps -u rajesh | grep xterm | tr -d " " | cut -d" " -f1 | cut -d "p" -f1 | tail -n1 | xargs kill
+         #ps -u rajesh | grep xterm | tr -d " " | cut -d" " -f1 | cut -d "p" -f1 | tail -n1 | xargs kill
+         pgrep -f 'xterm -hold -e rostopic' | xargs kill
      fi
 read -p "Relaunch the fall detection node (y/n): " Rlaun_fall;
 if [ "$Rlaun_fall" = "y" ]; then
 (rosservice call /gazebo/reset_world; sleep 2);
-        (ps -u rajesh | grep fall_detection | tr -d " " | cut -d" " -f1 | cut -d "p" -f1 | tail -n1 | xargs kill; sleep 0.5);
-         ps -u rajesh | grep xterm | tr -d " " | cut -d" " -f1 | cut -d "p" -f1 | tail -n1 | xargs kill
+        (rosnode kill /fall_detection_node; sleep 5);
+        (pgrep -f 'fall_detection fall_detection_node' | xargs kill; sleep 5);        
+(rosnode cleanup; sleep 2);
 (rosservice call /gazebo/reset_world; sleep 2);
 (rosnode cleanup; sleep 1);
 (xterm -hold -e 'rosrun fall_detection fall_detection_node')&
@@ -95,8 +99,8 @@ else
 fi
 read -p "Image feature extracted successfully (y/n): " Feature_ext;
 while [ "$Feature_ext" = "n" ]; do
-        (ps -u rajesh | grep fall_detection | tr -d " " | cut -d" " -f1 | cut -d "p" -f1 | tail -n1 | xargs kill; sleep 0.5);
-         ps -u rajesh | grep xterm | tr -d " " | cut -d" " -f1 | cut -d "p" -f1 | tail -n1 | xargs kill
+        (rosnode kill /fall_detection_node; sleep 5);
+        (pgrep -f 'fall_detection fall_detection_node' | xargs kill; sleep 5);      
 (rosnode cleanup; sleep 1);
 (xterm -hold -e 'rosrun fall_detection fall_detection_node')&
 sleep 2;
