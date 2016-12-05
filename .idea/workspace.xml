@@ -81,6 +81,7 @@
       <change type="DELETED" beforePath="$PROJECT_DIR$/scripts/falldata_05_3000F_50.rtp" afterPath="" />
       <change type="DELETED" beforePath="$PROJECT_DIR$/scripts/falldata_05_6000R.rtp" afterPath="" />
       <change type="DELETED" beforePath="$PROJECT_DIR$/scripts/falldata_0_05.rtp" afterPath="" />
+      <change type="MODIFICATION" beforePath="$PROJECT_DIR$/src/fall_detection_mod.cpp" afterPath="$PROJECT_DIR$/src/fall_detection_mod.cpp" />
     </list>
     <ignored path="fall_detection.iws" />
     <ignored path=".idea/workspace.xml" />
@@ -103,8 +104,8 @@
       <file leaf-file-name="fall_detection_mod.cpp" pinned="false" current-in-tab="true">
         <entry file="file://$PROJECT_DIR$/src/fall_detection_mod.cpp">
           <provider selected="true" editor-type-id="text-editor">
-            <state relative-caret-position="339">
-              <caret line="884" column="0" selection-start-line="884" selection-start-column="0" selection-end-line="884" selection-end-column="0" />
+            <state relative-caret-position="2524">
+              <caret line="2764" column="31" selection-start-line="2764" selection-start-column="31" selection-end-line="2764" selection-end-column="31" />
               <folding />
             </state>
           </provider>
@@ -745,11 +746,12 @@
       <workItem from="1480062037708" duration="1493000" />
       <workItem from="1480077960957" duration="1216000" />
       <workItem from="1480081702896" duration="2903000" />
+      <workItem from="1480943954155" duration="1066000" />
     </task>
     <servers />
   </component>
   <component name="TimeTrackingManager">
-    <option name="totallyTimeSpent" value="230707000" />
+    <option name="totallyTimeSpent" value="231773000" />
   </component>
   <component name="ToolWindowManager">
     <frame x="65" y="-4" width="1301" height="772" extended-state="6" />
@@ -1158,8 +1160,8 @@
     <entry file="file://$PROJECT_DIR$/../balance_stabilizer/balance_controller.cpp" />
     <entry file="file://$PROJECT_DIR$/src/fall_detection_mod.cpp">
       <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="339">
-          <caret line="884" column="0" selection-start-line="884" selection-start-column="0" selection-end-line="884" selection-end-column="0" />
+        <state relative-caret-position="2524">
+          <caret line="2764" column="31" selection-start-line="2764" selection-start-column="31" selection-end-line="2764" selection-end-column="31" />
           <folding />
         </state>
       </provider>
