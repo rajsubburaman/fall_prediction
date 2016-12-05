@@ -2823,7 +2823,6 @@ void fall_detection_mod::Filter_data()
                 zk_vec(val_ind)=1.0;
         }
 
-
         fp_kalman_filt->construct_predMeasMat(zk_vec);
         fp_kalman_filt->predict(xk_1);
 
