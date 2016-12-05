@@ -81,7 +81,6 @@
       <change type="DELETED" beforePath="$PROJECT_DIR$/scripts/falldata_05_3000F_50.rtp" afterPath="" />
       <change type="DELETED" beforePath="$PROJECT_DIR$/scripts/falldata_05_6000R.rtp" afterPath="" />
       <change type="DELETED" beforePath="$PROJECT_DIR$/scripts/falldata_0_05.rtp" afterPath="" />
-      <change type="MODIFICATION" beforePath="$PROJECT_DIR$/src/fall_detection_mod.cpp" afterPath="$PROJECT_DIR$/src/fall_detection_mod.cpp" />
     </list>
     <ignored path="fall_detection.iws" />
     <ignored path=".idea/workspace.xml" />
@@ -104,8 +103,8 @@
       <file leaf-file-name="fall_detection_mod.cpp" pinned="false" current-in-tab="true">
         <entry file="file://$PROJECT_DIR$/src/fall_detection_mod.cpp">
           <provider selected="true" editor-type-id="text-editor">
-            <state relative-caret-position="336">
-              <caret line="2622" column="71" selection-start-line="2622" selection-start-column="71" selection-end-line="2622" selection-end-column="71" />
+            <state relative-caret-position="-39186">
+              <caret line="619" column="47" selection-start-line="619" selection-start-column="47" selection-end-line="619" selection-end-column="47" />
               <folding />
             </state>
           </provider>
@@ -204,9 +203,9 @@
   <component name="OCFindUsagesOptions" text="false" ivars="false" properties="true" derivedClasses="false" />
   <component name="ProjectFrameBounds">
     <option name="x" value="65" />
-    <option name="y" value="-4" />
+    <option name="y" value="24" />
     <option name="width" value="1301" />
-    <option name="height" value="772" />
+    <option name="height" value="744" />
   </component>
   <component name="ProjectLevelVcsManager" settingsEditedManually="false">
     <OptionsSetting value="true" id="Add" />
@@ -725,14 +724,15 @@
       <workItem from="1479287017703" duration="5129000" />
       <workItem from="1480271951997" duration="1074000" />
       <workItem from="1480586409962" duration="1206000" />
+      <workItem from="1480945125349" duration="991000" />
     </task>
     <servers />
   </component>
   <component name="TimeTrackingManager">
-    <option name="totallyTimeSpent" value="192022000" />
+    <option name="totallyTimeSpent" value="193013000" />
   </component>
   <component name="ToolWindowManager">
-    <frame x="65" y="-4" width="1301" height="772" extended-state="6" />
+    <frame x="65" y="24" width="1301" height="744" extended-state="6" />
     <editor active="true" />
     <layout>
       <window_info id="Project" active="false" anchor="left" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.24596465" sideWeight="0.5" order="0" side_tool="false" content_ui="combo" />
@@ -1161,8 +1161,8 @@
     </entry>
     <entry file="file://$PROJECT_DIR$/src/fall_detection_mod.cpp">
       <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="336">
-          <caret line="2622" column="71" selection-start-line="2622" selection-start-column="71" selection-end-line="2622" selection-end-column="71" />
+        <state relative-caret-position="-39186">
+          <caret line="619" column="47" selection-start-line="619" selection-start-column="47" selection-end-line="619" selection-end-column="47" />
           <folding />
         </state>
       </provider>
