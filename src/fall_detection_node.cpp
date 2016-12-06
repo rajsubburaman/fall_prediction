@@ -109,14 +109,14 @@ int main(int argc, char **argv)
 
     while(ros::ok())
     {
-        fall_mod->Extract_data();
+        /*fall_mod->Extract_data();
         fall_mod->OptFlow_image();
         if(fall_mod->fall_predict==0)
         {
             fall_mod->Filter_data();
         }
         fall_mod->Publish_data();
-        fall_mod->Retract_force();
+        fall_mod->Retract_force();*/
         ros::spinOnce();
         rate.sleep();
     }

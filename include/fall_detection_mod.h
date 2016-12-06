@@ -99,14 +99,9 @@ private:
     VectorXd Q, Qd, Qdd;
     VectorXd Q_sense, Qd_sense, IMU_sense, R_FT_sense, L_FT_sense, R_PR_sense, L_PR_sense;
     Vector3d robCOM, CoG_vel, CoG_vel_dt, CoG_Acc, rob_ZMP, set_Vel;
-    Vector3d Lf_conPos_Uthres;
-    Vector3d Lf_conPos_Lthres;
-    Vector3d Rf_conPos_Uthres;
-    Vector3d Rf_conPos_Lthres;
-    Vector3d Pf_mag, Capture_point;
-    Vector2d dist_Vel;
-    MatrixXd lft_SupPolygon, rft_SupPolygon, rob_SupPolygon;    
-    MatrixXd norm_mat, thres_mat, footThres;
+    Vector3d Lf_conPos_Uthres, Lf_conPos_Lthres, Rf_conPos_Uthres, Rf_conPos_Lthres, Pf_mag, Capture_point;
+    Vector2d dist_Vel, velLimit, Mtime_Limit;
+    MatrixXd lft_SupPolygon, rft_SupPolygon, rob_SupPolygon, norm_mat, thres_mat, footThres;
 
     std::vector<Vector3d> link_vel;
     std::vector<VectorXd> lft_Force;
@@ -127,6 +122,7 @@ private:
     std::vector<double> Min_fall_indicator;
     std::vector<double> rob_ftArea;
     std::vector<double> F_ind;
+    std::vector<double> ini_vec;
     std::vector<Vector3d> Pforce_mag;
     std::vector<double> Pf_set;
     std::ofstream outfile;
@@ -136,8 +132,8 @@ private:
     double dt,t1,t2;
     double Pforce, Zpos, Pangle;
     double lft_Area, rft_Area;
-    double tol, con_ratio;
-    double ros_time, fpred_time, fdetect_time;
+    double tol, con_ratio, con_datSize, indThres;
+    double ros_time, fpred_time, fdetect_time, dist_det, velC_size;
     unsigned int monitor_bwidth, retract_ram;
     unsigned int dataCount, threshold_set, dist_dir,vel_dcount;
     unsigned int Rft_force_mon, Lft_force_mon, ext_Lft_con, ext_Rft_con, Mcon;
@@ -230,8 +226,10 @@ private:
 
 public:
 
+      unsigned int fall_predict, fall_detect;
       fall_detection_mod(Model model0);
       ~fall_detection_mod();
+      void get_iniParam(const char* filename);
       void init_Param();
       void init_Subs();
       void init_Pubs();
@@ -244,39 +242,111 @@ public:
       void Publish_data();
       void Retract_force();
       void UpdateSim_timestep();
-      void print_MatVec(const char* filename,const std::vector<Vector3d> &mat);
-      void print_Vec2(const char* filename, const std::vector<unsigned int> &vec2);
-      void print_Vec3(const char* filename, const std::vector<VectorXi> &vec3);
-      void print_Vec4(const char *filename, const std::vector<double> &vec4);
-      void print_Mat(const char* filename,const MatrixXd &mat);
-      void print_MatV(const char* filename,const VectorXd &vec);
+
+      void print_MatVec(const char* filename,
+                        const std::vector<Vector3d> &mat);
+
+      void print_Vec2(const char* filename,
+                      const std::vector<unsigned int> &vec2);
+
+      void print_Vec3(const char* filename,
+                      const std::vector<VectorXi> &vec3);
+
+      void print_Vec4(const char *filename,
+                      const std::vector<double> &vec4);
+
+      void print_Mat(const char* filename,
+                     const MatrixXd &mat);
+
+      void print_MatV(const char* filename,
+                      const VectorXd &vec);
+
       void print_falldata(const char* filename);
+
       double sDeviation(const VectorXd &inVec);
-      void fsole_proj(Vector3d &dist_vec, Vector3d &sole_vec, Vector3d &con_vec);
-      void updateVec(std::vector<Vector3d> &ufilt_data,Vector3d &inst_data);
-      void thres_struct_mat(Thresholds &dat_thres, unsigned int &pos);
-      void thres_mat_struct(VectorXd &dat_vec, const char *thres_type);
+
+      void fsole_proj(Vector3d &dist_vec,
+                      Vector3d &sole_vec,
+                      Vector3d &con_vec);
+
+      void updateVec(std::vector<Vector3d> &ufilt_data,
+                     Vector3d &inst_data);
+
+      void thres_struct_mat(Thresholds &dat_thres,
+                            unsigned int &pos);
+
+      void thres_mat_struct(VectorXd &dat_vec,
+                            const char *thres_type);
+
       void motion_vec(Vector4d &v_angle);
       void recal_threshold(Vector4d &v_angle);
       void det_montime();
-      double normalize_vel(const double &inst_val, const double &max_val, const double &min_val);
-      double normalize_data(const double &inst_val, const double &max_val, const double &min_val);
-      double normalize_data2(const double &inst_val2, const double &max_val2, const double &min_val2);
-      double normalize_ind(const double &IMU_ind, const double &CON_ind, const double &maxIMU_ind, const double &maxCON_ind);
-      double normIndiv_ind(const VectorXd &pos_ind, const VectorXd &neg_ind);
-      void filter_dataM(const std::vector<Vector3d> &_sen_data, const double &_h_w, const double &_m_w, MatrixXd &fdat_mat);
-      void filter_dataV(const std::vector<double> &_sen_data,const double &_h_w, const double &_m_w, VectorXd &fdat_vec);
+
+      double normalize_vel(const double &inst_val,
+                           const double &max_val,
+                           const double &min_val);
+
+      double normalize_data(const double &inst_val,
+                            const double &max_val,
+                            const double &min_val);
+
+      double normalize_data2(const double &inst_val2,
+                             const double &max_val2,
+                             const double &min_val2);
+
+      double normalize_ind(const double &IMU_ind,
+                           const double &CON_ind,
+                           const double &maxIMU_ind,
+                           const double &maxCON_ind);
+
+      double normIndiv_ind(const VectorXd &pos_ind,
+                           const VectorXd &neg_ind);
+
+      void filter_dataM(const std::vector<Vector3d> &_sen_data,
+                        const double &_h_w,
+                        const double &_m_w,
+                        MatrixXd &fdat_mat);
+
+      void filter_dataV(const std::vector<double> &_sen_data,
+                        const double &_h_w,
+                        const double &_m_w,
+                        VectorXd &fdat_vec);
+
       VectorXd gradient(const VectorXd &filt_data);
-      void Get_threshold(const char *filename, std::string &thres_type);
-      void add_noise(Vector3d &data, const double &mean, const double &std_dev);
-      void Set_fallindV2(const Vector3d &inst_vec,const std::vector<double> &Ulmt_vec,
-                         const std::vector<double> &Llmt_vec, const unsigned int vsize, const double &int_wt, const char *RelOp);
-      void Set_fallindD(const double &inst_val, const double &lmt_val, const char *RelOp);
-      void Set_fallindV(const Vector3d &inst_val, const std::vector<double> &lmt_val,
-                        const unsigned int vsize, const char *RelOp);
-      void Foot_conMonitor(unsigned int &Lfoot_Ocon, unsigned int &Rfoot_Ocon);
-      void Get_footFallindD(const double &F_grad, const double &Fg_Llmt, const double &Fg_Ulmt,
-                            const double &A_grad, const double &Ag_lmt, const double &Am);
+
+      void Get_threshold(const char *filename,
+                         std::string &thres_type);
+
+      void add_noise(Vector3d &data,
+                     const double &mean,
+                     const double &std_dev);
+
+      void Set_fallindV2(const Vector3d &inst_vec,
+                         const std::vector<double> &Ulmt_vec,
+                         const std::vector<double> &Llmt_vec,
+                         const unsigned int vsize,
+                         const double &int_wt,
+                         const char *RelOp);
+
+      void Set_fallindD(const double &inst_val,
+                        const double &lmt_val,
+                        const char *RelOp);
+
+      void Set_fallindV(const Vector3d &inst_val,
+                        const std::vector<double> &lmt_val,
+                        const unsigned int vsize,
+                        const char *RelOp);
+
+      void Foot_conMonitor(unsigned int &Lfoot_Ocon,
+                           unsigned int &Rfoot_Ocon);
+
+      void Get_footFallindD(const double &F_grad,
+                            const double &Fg_Llmt,
+                            const double &Fg_Ulmt,
+                            const double &A_grad,
+                            const double &Ag_lmt,
+                            const double &Am);
+
       void actJoints_Callback(const sensor_msgs::JointState &msg_Ajnt);
       void baseJoints_Callback(const gazebo_msgs::ModelStates &msg_Bjnt);
       void IMU_Callback(const sensor_msgs::Imu &msg_Imu);
@@ -284,14 +354,14 @@ public:
       void R_FT_Callback(const geometry_msgs::WrenchStamped &msg_RFT);
       void L_PR_Callback(const gazebo_msgs::ContactsState &msg_LPR);
       void R_PR_Callback(const gazebo_msgs::ContactsState &msg_RPR);
+
       bool Push(fall_detection::PushStructCmd::Request &req,
                 fall_detection::PushStructCmd::Response &resp);
+
       void PF_callback(const gazebo_msgs::ContactsState &msg_PF);
       void SupPolyg_callback(const geometry_msgs::PolygonStamped &msg_SupPolyg);
       void OptFlow_image();
       void LeftCam_Callback(const sensor_msgs::ImageConstPtr &msg_img);
       void capture_point();
-      unsigned int fall_predict, fall_detect;
-
 };
 #endif

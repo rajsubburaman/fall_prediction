@@ -77,22 +77,15 @@ void Robot_Model::GetTau(const VectorXd &q0, const VectorXd &qd0, const VectorXd
                          const std::vector<unsigned int>&_bodyID, VectorXd &tau0)
 {
     VectorXd tempTau = VectorXd::Zero(Robot1.dof_count);
-    //std::cout<<"Enters the model:"<<std::endl;
     Vector3d relPos(0.0,0.0,0.0);
-    //unsigned int bodyID = Robot1.GetBodyId("base_link");
-    //std::cout<<"BodyID:"<<" "<<bodyID<<std::endl;
     MatrixXd G = MatrixXd::Zero(6,Robot1.dof_count);
     MatrixXd Gf = MatrixXd::Zero(_bodyID.size()*6,Robot1.dof_count);
     InverseDynamics(Robot1,q0,qd0,qdd0,tempTau,NULL);
-    //std::cout<<"Enters the model:"<<" "<<tempTau.size()<<std::endl;
+
     for(unsigned int ii=0;ii<_bodyID.size();ii++)
     {
-        //std::cout<<"Projection point: "<<ii<<std::endl;
-        //std::cout<<Robot1.GetBodyName(_bodyID[ii])<<std::endl;
-        //std::cout<<(CalcBodyToBaseCoordinates(Robot1,q0,_bodyID[ii],relPos,true)).transpose()<<std::endl;
         G.setZero(6,Robot1.dof_count);
         CalcBodySpatialJacobian(Robot1,q0,_bodyID[ii],G,true);
-        //BodySpatialJacobian_Base(Robot1,q0,_bodyID[ii],G,true);
         Gf.block(ii*6,0,6,Robot1.dof_count)=G;
     }
     std::cout<<"Gf size:"<<" "<<Gf.rows()<<"x"<<Gf.cols()<<std::endl;
@@ -106,10 +99,8 @@ void Robot_Model::GetTau(const VectorXd &q0, const VectorXd &qd0, const VectorXd
     MatrixXd temp2 = MatrixXd::Zero(temp.cols(),temp.rows());
     temp2 = pseudoInverse(temp);
     MatrixXd projector = temp2*temp1;
-    //MatrixXd projector = pseudoInverse(Nc.block(6,6,2,2))*Nc.block(6,0,2,8);
     tau0 = projector*tempTau;
-    //std::cout<<"tau0 size:"<<" "<<tau0.rows()<<"x"<<tau0.cols()<<std::endl;
-    //std::cout<<"tau0 values:"<<" "<<tau0.transpose()<<std::endl;
+
 }
 
 void Robot_Model::Get_COG(const VectorXd &q0, const VectorXd &qd0, double &_tot_mass, Vector3d &_CoM)
@@ -121,27 +112,6 @@ void Robot_Model::Get_COG(const VectorXd &q0, const VectorXd &qd0, double &_tot_
  VectorXd link_mass = VectorXd::Zero(nBody-6);
  MatrixXd link_mCoG = MatrixXd::Zero(nBody-6,3);
  MatrixXd link_CoG = MatrixXd::Zero(nBody-6,3);
-
- /*for(unsigned int i=0;i<link_mass.size();i++)
- {
-     link_mass(i) = Robot1.mBodies[i+floatingDOF].mMass;
-     temp_CoG = ((Robot1.mBodies[i+floatingDOF]).mCenterOfMass);
-     std::cout<<"Link name: "<<Robot1.GetBodyName(i+floatingDOF)<<std::endl;
-     std::cout<<"link_mass: "<<link_mass(i)<<std::endl;
-
-     link_CoG.row(i) = CalcBodyToBaseCoordinates(Robot1,q0,(i+floatingDOF),temp_CoG,false);
-     std::cout<<"link_CoG:"<<" "<<link_CoG.row(i)<<std::endl;
-     std::cout<<"---------------------------------------------------------------------------------"<<std::endl;
-     link_mCoG.row(i) = link_mass(i)*link_CoG.row(i);
- }
- _tot_mass = link_mass.sum();
- for(unsigned int j=0;j<_CoM.size();j++)
- {
- _CoM(j) = link_mCoG.col(j).sum()/_tot_mass;
- }*/
-    //std::cout<<"link_CoG:"<<" "<<link_CoG<<std::endl;
-    //std::cout<<"base_link CoG:"<<" "<<Robot1.mBodies[6].mCenterOfMass.transpose()<<std::endl;
-    //std::cout<<"link_mCoG:"<<" "<<link_mCoG<<std::endl;
 
     double mass;
     Math::Vector3d CoM(0.0,0.0,0.0);
@@ -181,28 +151,6 @@ void Robot_Model::Get_COG_Velocity(const VectorXd &q0, const VectorXd &qd0, cons
     Vector3d relPos(0.0,0.0,0.0);
     RigidBodyDynamics::Utils::CalcCenterOfMass(Robot1,q0,qd0,tot_mass,tempVel,&tempCoG_Vel,NULL,true);
     tot_mass = 0.0;
-    /*for(unsigned int i=0;i<nBody-6;i++)
-    {
-        //std::cout<<"Body name: "<<Robot1.GetBodyName(i+6)<<std::endl;
-        //std::cout<<"Position: "<<(CalcBodyToBaseCoordinates(Robot1,zerovec,i,relPos,true)).transpose()<<std::endl;
-        mass = Robot1.mBodies[i+6].mMass;
-        tempVel.setZero(3);
-        tempVel = CalcPointVelocity(Robot1,q0,qd0,i+6,relPos,true);
-        //std::cout<<"Link velocity: "<<tempVel.transpose()<<std::endl;
-        // tempVel1 = linkVel[i];
-        _cogVel = _cogVel + (mass*tempVel);
-        //gazVel = gazVel + (mass*tempVel1);
-        tot_mass = mass + tot_mass;
-        //std::cout<<"Link velocity: "<<tempVel.transpose()<<std::endl;
-        //std::cout<<"Link velocity (gazebo): "<<tempVel1.transpose()<<std::endl;
-    }
-    _cogVel = _cogVel/tot_mass;
-    gazVel = gazVel/tot_mass;
-
-    std::cout<<"Cog velocity: "<<_cogVel.transpose()<<std::endl;
-    std::cout<<"Cog velocity (summation): "<<_cogVel.transpose()<<std::endl;
-    // std::cout<<"Cog velocity (gazebo): "<<gazVel.transpose()<<std::endl;*/
-    //std::cout<<"total mass: "<<tot_mass<<std::endl;
     _cogVel = tempCoG_Vel;
 }
 
@@ -211,7 +159,6 @@ void Robot_Model::Get_ZMP(const Vector3d &rob_COM, const Vector3d &acc_COM, Vect
 {
     rob_ZMP.setZero(3);
     double g = -Robot1.gravity[2];
-    //std::cout<<"Gravity: "<<g<<std::endl;
     rob_ZMP[0] = rob_COM[0]-((rob_COM[2]*acc_COM[0])/(g+acc_COM[2]));
     rob_ZMP[1] = rob_COM[1]-((rob_COM[2]*acc_COM[1])/(g+acc_COM[2]));
 }
@@ -251,7 +198,6 @@ void Robot_Model::Get_footPrSen(const VectorXd &q0, std::vector<MatrixXd> &lft_s
     startPt = lft_points.row(1);
     for(unsigned int i=0; i<16; i++)
     {
-        // std::cout<<"Sensor blocks row: "<<i<<std::endl;
         if(i>0)
         {
             startPt = startPt + tempDX;
@@ -333,7 +279,6 @@ double Robot_Model::polyArea(MatrixXd &Sup_polygon)
         else
             area1 = area1 + x(i)*y(i-(Sup_polygon.rows()-1));
     }
-    //std::cout<<"Area 1: "<<area1<<std::endl;
 
     for(unsigned int i=0; i<n; i++)
     {
@@ -342,7 +287,6 @@ double Robot_Model::polyArea(MatrixXd &Sup_polygon)
         else
             area2 = area2 + x(i-(Sup_polygon.rows()-1))*y(i);
     }
-    //std::cout<<"Area 1: "<<area2<<std::endl;
     area = 0.5*(std::abs(area1 - area2));
     return(area);
 }
@@ -363,8 +307,6 @@ void Robot_Model::Planar_angleWN(const Vector3d &v1, const Vector3d &v2, const u
 
 void Robot_Model::Plane_dist(const MatrixXd &_p1, const MatrixXd &_p2, const Vector3d &pt, double &pdist, Vector3d &Proj_pt)
 {
-    //std::cout<<"Point 1: "<<_p1<<std::endl;
-    //std::cout<<"Point 2: "<<_p2<<std::endl;
     Vector3d p1(0.0,0.0,0.0),p2(0.0,0.0,0.0);
     Vector3d p3(0.0,0.0,0.0);
     p1 = _p1.row(0); p2 = _p2.row(0);
@@ -379,7 +321,6 @@ void Robot_Model::Plane_dist(const MatrixXd &_p1, const MatrixXd &_p2, const Vec
     double pl_cnst = nvec.dot(p1);
     pdist = (nvec.dot(pt))-pl_cnst;
     Proj_pt = pt-(pdist*nvec);
-   // std::cout<<"Exits Plane_dist function!"<<std::endl;
 }
 
 void Robot_Model::ht_filter(const VectorXi &_sInd, const MatrixXd &_projPts, const VectorXd &_planePt,
@@ -390,11 +331,6 @@ void Robot_Model::ht_filter(const VectorXi &_sInd, const MatrixXd &_projPts, con
     ht = _distPt.maxCoeff(&cInd);
     Vector2d base(0.0,0.0);
     Vector2d b(0.0,0.0);
-    //std::cout<<"Max ind: "<<cInd<<std::endl;
-    //std::cout<<_projPts.row(cInd)<<std::endl;
-    //std::cout<<"Max height: "<<std::endl;
-    //std::cout<<ht<<std::endl;
-    //std::cout<<_planePt.head(3).transpose()<<std::endl;
     VectorXd temp = _projPts.row(cInd).transpose()-_planePt.head(3);
 
     base(0) = (_projPts.row(cInd).transpose()-_planePt.head(3)).norm();
@@ -411,8 +347,6 @@ void Robot_Model::ht_filter(const VectorXi &_sInd, const MatrixXd &_projPts, con
             if(b(0)<=base(0))
             {
                 double p_ht = (ht*b(0))/base(0);
-                //std::cout<<"height (b0): "<<p_ht<<std::endl;
-                //std::cout<<"distPt: "<<_distPt(_sInd(ii))<<std::endl;
                 if(_distPt(_sInd(ii))<=p_ht)
                 {
                     _filtPts(ii)=0;
@@ -421,8 +355,6 @@ void Robot_Model::ht_filter(const VectorXi &_sInd, const MatrixXd &_projPts, con
             else if(b(1)<=base(1))
             {
                 double p_ht = (ht*b(1))/base(1);
-                //std::cout<<"height (b1): "<<p_ht<<std::endl;
-                //std::cout<<"distPt: "<<_distPt(_sInd(ii))<<std::endl;
                 if(_distPt(_sInd(ii))<=p_ht)
                 {
                     _filtPts(ii)=0;
@@ -430,14 +362,12 @@ void Robot_Model::ht_filter(const VectorXi &_sInd, const MatrixXd &_projPts, con
             }
         }
     }
-//    std::cout<<"ht_filter exits !"<<std::endl;
 }
 
 std::vector<unsigned int> Robot_Model::Extract_indices(const VectorXd &Ang_vec, const double &cutoff, const char *RelOp)
 {
     Matrix<bool,Dynamic,1> result;
     std::ptrdiff_t k=0;
-    //std::cout<<"Extract_indices input vector size:"<<" "<<Ang_vec.size()<<std::endl;
     if(RelOp=="geq")
     {
         result = ((Ang_vec.array())>=cutoff);
@@ -463,25 +393,6 @@ std::vector<unsigned int> Robot_Model::Extract_indices(const VectorXd &Ang_vec, 
         }
 
     }
-    /*std::cout<<"indices vector:"<<" "<<indices.transpose()<<std::endl;
-    unsigned int indSize = indices.size();
-    //std::cout<<"indSize:"<<" "<<indSize<<std::endl;
-    //std::cout<<"indices 0 check:"<<" "<<indices(0)<<std::endl;
-    if((indices(0)==0)&&((indices(indSize-1))!=indSize-1)){
-        //std::cout<<"Enters 0 conandrum loop!!!"<<std::endl;
-        res2 = ((indices.tail(indSize-1)).array()).minCoeff(&k);
-        k=k+1;
-    }
-    else if((indices(indSize-1))!=indSize-1){
-        res2 = (indices.array()).minCoeff(&k);
-    }
-    else{
-        //std::cout<<"Enters 1 conandrum loop!!!"<<std::endl;
-        k = indices.size();
-    }
-    //std::cout<<"indices: "<<" "<<indices.transpose()<<std::endl;
-    //std::cout<<"k value from extract indices func: "<<" "<<k<<std::endl;*/
-
     return(indices);
 }
 
@@ -489,7 +400,7 @@ std::vector<unsigned int> Robot_Model::Extract_indices2(const VectorXi &Ind_vec,
 {
     Matrix<bool,Dynamic,1> result;
     std::ptrdiff_t k=0;
-    //std::cout<<"Extract_indices input vector size:"<<" "<<Ind_vec.size()<<std::endl;
+
     if(RelOp=="geq")
     {
         result = ((Ind_vec.array())>=cutoff);
@@ -500,9 +411,7 @@ std::vector<unsigned int> Robot_Model::Extract_indices2(const VectorXi &Ind_vec,
     }
     else
     {
-        //std::cout<<"Checks for equality !"<<std::endl;
         result = ((Ind_vec.array())==cutoff);
-        //std::cout<<"Result vector: "<<result.transpose()<<std::endl;
     }
 
     double res2=1;
@@ -517,25 +426,6 @@ std::vector<unsigned int> Robot_Model::Extract_indices2(const VectorXi &Ind_vec,
         }
 
     }
-    /* //std::cout<<"indices vector:"<<" "<<indices.transpose()<<std::endl;
-    unsigned int indSize = indices.size();
-    //std::cout<<"indSize:"<<" "<<indSize<<std::endl;
-    //std::cout<<"indices 0 check:"<<" "<<indices(0)<<std::endl;
-    if((indices(0)==0)&&((indices(indSize-1))!=indSize-1)){
-        //std::cout<<"Enters 0 conandrum loop!!!"<<std::endl;
-        res2 = ((indices.tail(indSize-1)).array()).minCoeff(&k);
-        k=k+1;
-    }
-    else if((indices(indSize-1))!=indSize-1){
-        res2 = (indices.array()).minCoeff(&k);
-    }
-    else{
-        //std::cout<<"Enters 1 conandrum loop!!!"<<std::endl;
-        k = indices.size();
-    }
-    //std::cout<<"indices: "<<" "<<indices.transpose()<<std::endl;
-    std::cout<<"k value from extract indices func: "<<" "<<k<<std::endl;*/
-
     return(indices);
 }
 
@@ -662,8 +552,6 @@ bool Robot_Model::supPolyg_filter(const MatrixXd &rob_supPolyg, const Vector3d &
 {
     double pl_dist = 0.0;
     Vector3d proj_pt(0.0,0.0,0.0);
-    //std::cout<<"Support polygon: "<<std::endl;
-    //std::cout<<rob_supPolyg<<std::endl;
     for (unsigned int i=0;i<rob_supPolyg.rows()-1;i++)
     {
         Plane_dist(rob_supPolyg.row(i),rob_supPolyg.row(i+1),query_pt,pl_dist,proj_pt);
@@ -684,7 +572,6 @@ bool Robot_Model::supPolyg_filter(const MatrixXd &rob_supPolyg, const Vector3d &
 void Robot_Model::LPR_Analyses(std::vector<Vector3d> &CPos,std::vector<MatrixXd> &lft_senBlks, std::vector<unsigned int> &act_SenBlks,
                                double &lft_area, MatrixXd &Sup_polygon)
 {
-    //std::cout<<"Contact size: "<<CPos.size()<<std::endl;
     MatrixXd tempMat = MatrixXd::Zero(CPos.size(),3);
     std::vector<Vector3d> MatX_neg;
     std::vector<Vector3d> MatX_pos;
@@ -793,7 +680,6 @@ void Robot_Model::LPR_Analyses(std::vector<Vector3d> &CPos,std::vector<MatrixXd>
 void Robot_Model::RPR_Analyses(std::vector<Vector3d> &CPos,std::vector<MatrixXd> &rft_senBlks, std::vector<unsigned int> &act_SenBlks,
                                double &rft_area, MatrixXd &Sup_polygon)
 {
-    //std::cout<<"Contact size: "<<CPos.size()<<std::endl;
     MatrixXd tempMat = MatrixXd::Zero(CPos.size(),3);
     std::vector<Vector3d> MatX_neg;
     std::vector<Vector3d> MatX_pos;
@@ -930,9 +816,6 @@ void Robot_Model::Get_SupPolygon(const MatrixXd &lft_supPolyg, const MatrixXd &r
     if((tempMat.rows()>1)&&((ymax-ymin)>=tol))
         supPolyg_V.push_back(tempMat.row(matInd));
 
-    //std::cout<<"left foot support polygon:"<<std::endl;
-    //std::cout<<lft_supPolyg<<std::endl;
-
     // Support polygon points for right leg
     xmax = rft_supPolyg.col(0).maxCoeff(&matInd);
 
@@ -976,10 +859,6 @@ void Robot_Model::Get_SupPolygon(const MatrixXd &lft_supPolyg, const MatrixXd &r
     }
     tempMat.col(1).maxCoeff(&matInd);
     supPolyg_V.push_back(tempMat.row(matInd));
-
-//    std::cout<<"right foot support polygon:"<<std::endl;
-//    std::cout<<rft_supPolyg<<std::endl;
-
 
     xmax = lft_supPolyg.col(0).maxCoeff(&matInd);
     xmin = lft_supPolyg.col(0).minCoeff(&matInd);
@@ -1065,15 +944,13 @@ void Robot_Model::Get_SupPolygon2(const MatrixXd &lft_conPts, const MatrixXd &rf
     std::vector<unsigned int> bInd_f,temp1;
     VectorXi temp2;
 
-    //std::cout<<bInd.transpose()<<std::endl;
     for(unsigned int i=0;i<bInd.size();i++)
     {
         temp1 = Extract_indices2(bInd.head(i+1),bInd(i),"");
         if(temp1.size()==1)
             bInd_f.push_back(bInd(i));
     }
-//    std::cout<<"Border pts index: "<<std::endl;
-//    std::cout<<bInd_f.size()<<std::endl;
+
     for(unsigned int j=0;j<bInd_f.size();j++)
     {
         B_pts.push_back(tot_conPts.row(bInd_f[j]));
@@ -1081,7 +958,7 @@ void Robot_Model::Get_SupPolygon2(const MatrixXd &lft_conPts, const MatrixXd &rf
     B_pts.push_back(P_orig);
 
     MatrixXd NoPlanes = MatrixXd::Zero(bInd_f.size(),6);
-//    std::cout<<"NoPlanes size: "<<NoPlanes.rows()<<"x"<<NoPlanes.cols()<<std::endl;
+
     for(unsigned int k=0;k<bInd_f.size();k++)
     {
         MatrixXd tempMat = MatrixXd::Zero(1,3);
@@ -1096,8 +973,7 @@ void Robot_Model::Get_SupPolygon2(const MatrixXd &lft_conPts, const MatrixXd &rf
     {
         temp2(ii) = bInd_f[ii];
     }
-//    std::cout<<"Border pts index: "<<std::endl;
-//    std::cout<<temp2.transpose()<<std::endl;
+
     for(unsigned int l=0;l<npts;l++)
     {
         temp1 = Extract_indices2(temp2,l," ");
@@ -1110,13 +986,11 @@ void Robot_Model::Get_SupPolygon2(const MatrixXd &lft_conPts, const MatrixXd &rf
     MatrixXd temp_p1,temp_p2 = MatrixXd::Zero(1,3);
     Vector3d temp_projPt;
     unsigned int p_cnt = 0;
-//    std::cout<<"Working fine !!!"<<std::endl;
-    //std::cout<<"pts size: "<<pts.size()<<std::endl;
+
     for(unsigned int jj=0;jj<pts.size();jj++)
     {
         for(unsigned int ii=0;ii<NoPlanes.rows();ii++)
         {
-           // std::cout<<"Problems here !!"<<std::endl;
             temp_p1 = NoPlanes.block(ii,0,1,3);
             temp_p2 = NoPlanes.block(ii,3,1,3);
             Plane_dist(temp_p1,temp_p2,pts[jj],dist_pts(jj,ii),temp_projPt);
@@ -1132,9 +1006,6 @@ void Robot_Model::Get_SupPolygon2(const MatrixXd &lft_conPts, const MatrixXd &rf
     double tol = 0.005;
     for (unsigned int ii=0;ii<NoPlanes.rows();ii++)
     {
-        /*std::cout<<"------------------------------------------- Plane"<<ii+1<<"----------------------------------"<<std::endl;
-        std::cout<<"Distance points: "<<std::endl;
-        std::cout<<dist_pts.col(ii).transpose()<<std::endl;*/
         temp1 = Extract_indices(dist_pts.col(ii),tol,"geq");
         sInd = VectorXi::Zero(temp1.size());
         p_row1.clear();
@@ -1143,7 +1014,7 @@ void Robot_Model::Get_SupPolygon2(const MatrixXd &lft_conPts, const MatrixXd &rf
         {
             sInd(jj) = temp1[jj];
         }
-//        std::cout<<"sInd size: "<<sInd.size()<<std::endl;
+
         if(sInd.size()>0)
         {
             cval = dist_pts.col(ii).maxCoeff(&cInd);
@@ -1167,16 +1038,12 @@ void Robot_Model::Get_SupPolygon2(const MatrixXd &lft_conPts, const MatrixXd &rf
                 {
                     d_pt(kk) = (NoPlanes.block(ii,0,1,3).transpose()-pts[sInd(cInd1[kk])]).norm();
                 }
-//                std::cout<<"cInd1 size: "<<cInd1.size()<<std::endl;
-                //p_col1 = VectorXi::Zero(cInd1.size());
-                //p_row1 = VectorXi::Zero(cInd1.size());
+
                 for(unsigned int ll=0;ll<cInd1.size();ll++)
                 {
                     unsigned int mpInd;
                     d_pt2 = d_pt.minCoeff(&mpInd);
-                    //std::cout<<sInd(cInd1[mpInd])<<std::endl;
                     p_row1.push_back(sInd(cInd1[mpInd]));
-                    //std::cout<<p_row1[ll]<<std::endl;
                     p_col1.push_back(ii);
                     d_pt(mpInd) = 1000;
                 }
@@ -1190,37 +1057,18 @@ void Robot_Model::Get_SupPolygon2(const MatrixXd &lft_conPts, const MatrixXd &rf
         }
     }
     std::vector<Vector3d>::iterator it;
-    /*std::cout<<"pt_row: "<<std::endl;
-    for(unsigned int kk=0;kk<pt_row.size();kk++)
-    {
-        std::cout<<pt_row[kk]<<" ";
-    }
-    std::cout<<""<<std::endl;
-    std::cout<<"pt_col: "<<std::endl;
-    for(unsigned int kk=0;kk<pt_col.size();kk++)
-    {
-        std::cout<<pt_col[kk]<<" ";
-    }
-    std::cout<<""<<std::endl;*/
     unsigned int cSize = 1;
     for(unsigned int i=0;i<pt_row.size();i++)
     {
         it = B_pts.begin();
         B_pts.insert((it+pt_col[i]+cSize),pts[pt_row[i]]);
         cSize = cSize + 1;
-//        std::cout<<"Point added at "<<i<<": "<<pts[pt_row[i]]<<std::endl;
     }
     MatrixXd temp_supPolyg = MatrixXd::Zero(B_pts.size(),3);
     for(unsigned int j=0;j<B_pts.size();j++)
     {
         temp_supPolyg.row(j) = B_pts[j];
     }
-    /*std::cout<<"Support polygon before projection: "<<std::endl;
-    std::cout<<temp_supPolyg<<std::endl;
-    MatrixXd temp_proj_supPolyg;
-    Proj_SupPolyg(temp_supPolyg,temp_proj_supPolyg);*/
     rob_supPolyg = MatrixXd::Zero(temp_supPolyg.rows(),3);
     rob_supPolyg = temp_supPolyg;
-    /*std::cout<<"Support polygon after projection: "<<std::endl;
-    std::cout<<rob_supPolyg<<std::endl;*/
 }

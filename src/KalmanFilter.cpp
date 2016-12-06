@@ -16,33 +16,23 @@ kalmanFilter::~kalmanFilter()
 }
 void kalmanFilter::construct_sysDynMat()
 {
-    //std::cout<<"fthres: "<<std::endl;
-    //std::cout<<fThres<<std::endl;
     A = MatrixXd::Identity(6,6);
     Bu = VectorXd::Zero(6);
 
-   /* for(unsigned int i=0;i<fThres.rows();i++)
-    {
-        if((i<2)||((i>3)&&(i<=5)))
-        {
-            A(i,i)=A(i,i)/((fThres(i,0)-fThres(i,1))/2);
-            Bu(i) = -((fThres(i,0)+fThres(i,1))/2)/((fThres(i,0)-fThres(i,1))/2);
-        }
-
-    }*/
     std::cout<<"A: "<<std::endl;
     std::cout<<A<<std::endl;
     std::cout<<"Bu: "<<std::endl;
     std::cout<<Bu.transpose()<<std::endl;
 }
 
-void kalmanFilter::initialize_covMat(double &init_val) {
+void kalmanFilter::initialize_covMat(double &init_val)
+{
     Pk_1 = MatrixXd::Identity(6,6);
     Pk_1 = Pk_1*init_val;
 }
 
-void kalmanFilter::construct_procNoiseMat(const char *filename) {
-    //Q = MatrixXd::Identity(A.rows(),A.rows());
+void kalmanFilter::construct_procNoiseMat(const char *filename)
+{
     Q = MatrixXd::Identity(A.rows(),A.cols());
 
     std::string line;
@@ -71,10 +61,8 @@ void kalmanFilter::construct_procNoiseMat(const char *filename) {
 }
 
 void kalmanFilter::construct_measNoiseMat(const char *filename) {
-    //R = MatrixXd::Identity(A.rows(),A.rows());
+
     R = MatrixXd::Identity(12,12);
-
-
     std::string line;
     const char *line1;
     std::vector<double> r_vec;
@@ -96,11 +84,10 @@ void kalmanFilter::construct_measNoiseMat(const char *filename) {
     {
         R(i,i) = R(i,i)*r_vec[i];
     }
-
 }
 
-void kalmanFilter::construct_predMeasMat(const VectorXd &zk_vec) {
-
+void kalmanFilter::construct_predMeasMat(const VectorXd &zk_vec)
+{
     std::cout<<"zk: "<<std::endl;
     std::cout<<zk.transpose()<<std::endl;
     zk = zk_vec;
@@ -108,9 +95,6 @@ void kalmanFilter::construct_predMeasMat(const VectorXd &zk_vec) {
     double H_val = 1.0/A.rows();
     std::cout<<"H_val: "<<H_val<<std::endl;
     H = MatrixXd::Constant(zk.size(),A.rows(),H_val);
-
-    /*std::cout<<"H (size): "<<H.rows()<<" x "<<H.cols()<<std::endl;
-    std::cout<<H<<std::endl;*/
 }
 
 void kalmanFilter::predict(const VectorXd &xk_vec) {
@@ -130,33 +114,14 @@ void kalmanFilter::predict(const VectorXd &xk_vec) {
             xk_(val_ind)=1.0;
     }
     Pk_ = A*Pk_1*A.transpose() + Q;
-    /*std::cout<<"Pk_: "<<std::endl;
-    std::cout<<Pk_<<std::endl;
-    std::cout<<"Q: "<<std::endl;
-    std::cout<<Q<<std::endl;*/
 }
 
 double kalmanFilter::measurement_update()
 {
     MatrixXd temp;
     temp = (H*Pk_*H.transpose()) + R;
-    /*std::cout<<"(H*Pk_*H^T) + R: "<<temp.rows()<<" x "<<temp.cols()<<std::endl;
-    std::cout<<temp<<std::endl;
-    std::cout<<"temp inverse: "<<std::endl;
-    std::cout<<temp.inverse()<<std::endl;
-    MatrixXd Pk_H_temp;
-    Pk_H_temp = (Pk_*H.transpose());*/
     temp = temp.inverse();
-    /*std::cout<<"Pk_H^T: "<<Pk_H_temp.rows()<<" x "<<Pk_H_temp.cols()<<std::endl;
-    std::cout<<Pk_H_temp<<std::endl;
-    std::cout<<"temp inverse: "<<std::endl;
-    std::cout<<temp<<std::endl;*/
     Kk = (Pk_*H.transpose())*temp;
-
-    /*std::cout<<"Kalman gain: "<<Kk.rows()<<" x "<<Kk.cols()<<std::endl;
-    std::cout<<Kk<<std::endl;
-    std::cout<<"H*xk_: "<<std::endl;
-    std::cout<<(H*xk_).transpose()<<std::endl;*/
 
     xk = xk_ + Kk*(zk - H*xk_);
     MatrixXd temp_xk;
