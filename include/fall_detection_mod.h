@@ -97,7 +97,7 @@ private:
     Joint rob_jnt;
 
     VectorXd Q, Qd, Qdd;
-    VectorXd Q_sense, Qd_sense, IMU_sense, R_FT_sense, L_FT_sense, R_PR_sense, L_PR_sense;
+    VectorXd Q_sense, Qd_sense, IMU_sense, R_FT_sense, L_FT_sense, R_PR_sense, L_PR_sense, zk_vec;
     Vector3d robCOM, CoG_vel, CoG_vel_dt, CoG_Acc, rob_ZMP, set_Vel;
     Vector3d Lf_conPos_Uthres, Lf_conPos_Lthres, Rf_conPos_Uthres, Rf_conPos_Lthres, Pf_mag, Capture_point;
     Vector2d dist_Vel, velLimit, Mtime_Limit;

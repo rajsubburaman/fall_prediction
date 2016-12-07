@@ -62,7 +62,7 @@ void kalmanFilter::construct_procNoiseMat(const char *filename)
 
 void kalmanFilter::construct_measNoiseMat(const char *filename) {
 
-    R = MatrixXd::Identity(12,12);
+    R = MatrixXd::Identity(4,4);
     std::string line;
     const char *line1;
     std::vector<double> r_vec;
@@ -91,6 +91,12 @@ void kalmanFilter::construct_predMeasMat(const VectorXd &zk_vec)
     std::cout<<"zk: "<<std::endl;
     std::cout<<zk.transpose()<<std::endl;
     zk = zk_vec;
+    for(unsigned int i=0;i<4;i++)
+    {
+        if(zk(i)>1.0)
+            zk(i) = 1.0;
+    }
+
 
     double H_val = 1.0/A.rows();
     std::cout<<"H_val: "<<H_val<<std::endl;

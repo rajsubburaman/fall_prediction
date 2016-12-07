@@ -835,6 +835,17 @@ double fall_detection_mod::normalize_ind(const double &IMU_ind, const double &CO
 // Optimally combining the individual indicators and normalizing the sum to 1
 double fall_detection_mod::normIndiv_ind(const VectorXd &pos_ind, const VectorXd &neg_ind)
 {
+    VectorXd sum_ind = VectorXd::Zero(pos_ind.size());
+    for(unsigned int i=0;i<sum_ind.size();i++)
+    {
+        if(pos_ind(i)>neg_ind(i))
+            sum_ind(i) = pos_ind(i);
+        else if(neg_ind(i)>pos_ind(i))
+            sum_ind(i) = neg_ind(i);
+        else
+            sum_ind(i) = pos_ind(i);
+    }
+
     VectorXd indiv_ind = VectorXd::Zero(5);
     double norm_ind;
     VectorXd indiv_norm = VectorXd::Zero(5);
@@ -846,16 +857,27 @@ double fall_detection_mod::normIndiv_ind(const VectorXd &pos_ind, const VectorXd
     ind_wt(3) = con_wt; ind_wt(4) = vis_wt;
 
 
-    indiv_ind(0) = pos_ind.head(4).sum()+neg_ind.head(4).sum();
+    /*indiv_ind(0) = pos_ind.head(4).sum()+neg_ind.head(4).sum();
     indiv_ind(1) = pos_ind.segment(4,2).sum()+neg_ind.segment(4,2).sum();
     indiv_ind(2) = pos_ind.segment(6,4).sum()+neg_ind.segment(6,4).sum();
     indiv_ind(3) = pos_ind.segment(10,6).sum()+neg_ind.segment(10,6).sum();
-    indiv_ind(4) = pos_ind.tail(2).sum()+neg_ind.tail(2).sum();
+    indiv_ind(4) = pos_ind.tail(2).sum()+neg_ind.tail(2).sum();*/
+
+    indiv_ind(0) = sum_ind.head(4).sum();
+    indiv_ind(1) = sum_ind.segment(4,2).sum();
+    indiv_ind(2) = sum_ind.segment(6,4).sum();
+    indiv_ind(3) = sum_ind.segment(10,6).sum();
+    indiv_ind(4) = sum_ind.tail(2).sum();
+
     std::cout<<"Ind weights: "<<ind_wt.transpose()<<std::endl;
     std::cout<<"Indiv_ind: "<<indiv_ind.transpose()<<std::endl;
     for(unsigned int j=0; j<5; j++)
     {
         indiv_norm(j) = indiv_ind(j)/m_ind(j);
+        if(j<3)
+            zk_vec(j) = indiv_norm(j);
+        if(j>3)
+            zk_vec(j-1) = indiv_norm(j);
         if(indiv_norm(j)>1.0)
             indiv_norm(j) = 1.0;
         indiv_norm(j) = indiv_norm(j)*ind_wt(j);
@@ -2432,20 +2454,6 @@ void fall_detection_mod::Filter_data()
 
         // Kalman Filter update
         xk_1 = tempV.segment(10,6);
-        VectorXd zk_vec = VectorXd::Zero(12);
-        zk_vec.head(10) = tempV.head(10);
-        zk_vec.tail(2) = tempV.tail(2);
-        double val = 0.0;
-        val = zk_vec.maxCoeff();
-        unsigned int val_ind;
-        while(val>1.0)
-        {
-            val = zk_vec.maxCoeff(&val_ind);
-            if(val>1.0)
-                zk_vec(val_ind)=1.0;
-        }
-
-
         fp_kalman_filt->construct_predMeasMat(zk_vec);
         fp_kalman_filt->predict(xk_1);
 
