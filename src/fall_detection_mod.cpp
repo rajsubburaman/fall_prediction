@@ -1691,8 +1691,8 @@ void fall_detection_mod::OptFlow_image()
         else if( !points[0].empty() )
         {
             std::cout<<"Feature point tracking"<<std::endl;
-            vector<uchar> status;
-            vector<float> err;
+            std::vector<uchar> status;
+            std::vector<float> err;
             if(prevGray.empty())
                 gray.copyTo(prevGray);
 
