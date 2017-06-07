@@ -89,8 +89,9 @@ void kalmanFilter::construct_measNoiseMat(const char *filename) {
 void kalmanFilter::construct_predMeasMat(const VectorXd &zk_vec)
 {
     std::cout<<"zk: "<<std::endl;
-    std::cout<<zk.transpose()<<std::endl;
+    zk = VectorXd::Zero(4);
     zk = zk_vec;
+    std::cout<<zk.transpose()<<std::endl;
     for(unsigned int i=0;i<4;i++)
     {
         if(zk(i)>1.0)
@@ -101,6 +102,12 @@ void kalmanFilter::construct_predMeasMat(const VectorXd &zk_vec)
     double H_val = 1.0/A.rows();
     std::cout<<"H_val: "<<H_val<<std::endl;
     H = MatrixXd::Constant(zk.size(),A.rows(),H_val);
+    VectorXd constVal(6);
+    constVal<< 0.4,0.05,0.4,0.05,0.05,0.05;
+    for(unsigned int j=0; j<H.rows(); j++)
+    {
+        H.row(j) = constVal;
+    }
 }
 
 void kalmanFilter::predict(const VectorXd &xk_vec) {
@@ -109,7 +116,8 @@ void kalmanFilter::predict(const VectorXd &xk_vec) {
     MatrixXd temp_xk;
     temp_xk = MatrixXd::Zero(1,xk_.size());
     temp_xk.row(0) = xk_;
-    xk_ = temp_xk.cwiseAbs();
+    std::cout<<"temp_xk.cwiseAbs: "<<temp_xk.cwiseAbs()<<std::endl;
+    xk_ = temp_xk.cwiseAbs().transpose();
     double val = 0.0;
     val = xk_.maxCoeff();
     unsigned int val_ind;
@@ -128,12 +136,13 @@ double kalmanFilter::measurement_update()
     temp = (H*Pk_*H.transpose()) + R;
     temp = temp.inverse();
     Kk = (Pk_*H.transpose())*temp;
-
+    //std::cout<<"H*xk_: "<<H*xk_<<std::endl;
+    //std::cout<<"Kk: "<<Kk<<std::endl;
     xk = xk_ + Kk*(zk - H*xk_);
     MatrixXd temp_xk;
     temp_xk = MatrixXd::Zero(1,xk.size());
     temp_xk.row(0) = xk;
-    xk = temp_xk.cwiseAbs();
+    xk = temp_xk.cwiseAbs().transpose();
 
     MatrixXd Iden;
     Iden = MatrixXd::Identity(A.rows(),A.rows());
@@ -142,6 +151,11 @@ double kalmanFilter::measurement_update()
     std::cout<<"xk_: "<<xk_.transpose()<<std::endl;
     std::cout<<"xk: "<<xk.transpose()<<std::endl;
     std::cout<<"xk (sum): "<<xk.sum()<<std::endl;
+    for(unsigned int k=0;k<xk.size();k++)
+    {
+        if(xk(k)>1.0)
+            xk(k) = 1.0;
+    }
     std::cout<<"Foot fall indicator: "<<xk.sum()/(xk.size())<<std::endl;
     Pk_1 = Pk;
     double KM_ind = xk.sum()/(xk.size());

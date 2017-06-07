@@ -14,6 +14,7 @@
 #include <std_msgs/Float64MultiArray.h>
 #include <std_srvs/Empty.h>
 #include <fall_detection/PushStructCmd.h>
+#include <fall_detection/FpredParam.h>
 #include <sensor_msgs/JointState.h>
 #include <gazebo_msgs/ModelStates.h>
 #include <sensor_msgs/Imu.h>
@@ -76,7 +77,7 @@ private:
                    torso_1, torso_2, torso_3, neck_1, neck_2;
 
     // Services
-    ros::ServiceServer apply_force;
+    ros::ServiceServer apply_force, set_fpred_param;
     ros::ServiceClient pause_Sim;
 
     // Sensor msgs
@@ -330,6 +331,7 @@ public:
 
       void Set_fallindD(const double &inst_val,
                         const double &lmt_val,
+                        const double &c_modf,
                         const char *RelOp);
 
       void Set_fallindV(const Vector3d &inst_val,
@@ -357,6 +359,9 @@ public:
 
       bool Push(fall_detection::PushStructCmd::Request &req,
                 fall_detection::PushStructCmd::Response &resp);
+
+      bool Set_FpredParam(fall_detection::FpredParam::Request &req,
+                          fall_detection::FpredParam::Response &resp);
 
       void PF_callback(const gazebo_msgs::ContactsState &msg_PF);
       void SupPolyg_callback(const geometry_msgs::PolygonStamped &msg_SupPolyg);

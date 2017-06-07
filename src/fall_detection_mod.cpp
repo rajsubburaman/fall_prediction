@@ -1,6 +1,7 @@
 #include <fall_detection_mod.h>
 #include <opencv2/video/tracking.hpp>
-
+#define DEG2RAD    (M_PI/180.0)
+#define RAD2DEG  (180/M_PI)
 /* This is fall_det_supPolygon branch */
 fall_detection_mod::fall_detection_mod(Model model0)
 {
@@ -97,6 +98,7 @@ void fall_detection_mod::init_Param()
     IMU_sense = VectorXd::Zero(10);
     L_FT_sense = VectorXd::Zero(6);
     R_FT_sense = VectorXd::Zero(6);
+    zk_vec = VectorXd::Zero(4);
     xk_1 = VectorXd::Zero(6);
     CoG_vel_dt.setZero(3);
     set_Vel.setZero(3);
@@ -140,7 +142,7 @@ void fall_detection_mod::init_Param()
     pixel_size = 0.264;
     needToInit = true;
 
-    std::string temp_chain[] = {"LHipLat","LHipYaw","LHipSag","LKneeSag","LAnkSag","LAnkLat"
+    std::string temp_chain[] = {"LHipLat","LHipYaw","LHipSag","LKneeSag","LAnkSag","LAnkLat",
                                 "RHipLat","RHipYaw","RHipSag","RKneeSag","RAnkSag","RAnkLat",
                                 "WaistLat","WaistSag","WaistYaw","LShSag","LShLat","LShYaw",
                                 "LElbj","LForearmPlate","LWrj1","LWrj2","NeckYawj","NeckPitchj",
@@ -149,14 +151,16 @@ void fall_detection_mod::init_Param()
     {
         rob_chain[i] = temp_chain[i];
     }
-
+    std::cout<<"Parameter initialization successful !!!"<<std::endl;
     // Kalman Filter Initialization
 
     fp_kalman_filt->construct_sysDynMat();
-    double ini_val = 1;
+    double ini_val = 10000000.0;
     fp_kalman_filt->initialize_covMat(ini_val);
     fp_kalman_filt->construct_procNoiseMat("/home/rajesh/catkin_ws/src/fall_detection/src/fp_noise_param_orig.txt");
     fp_kalman_filt->construct_measNoiseMat("/home/rajesh/catkin_ws/src/fall_detection/src/sen3_noise_param_4v_orig.txt");
+
+    std::cout<<"Parameter initialization successful !!!"<<std::endl;
 }
 
 // ROS Subscribers initialization
@@ -225,6 +229,7 @@ void fall_detection_mod::init_Pubs()
 void fall_detection_mod::init_Srvs()
 {
     apply_force = n.advertiseService("Push",&fall_detection_mod::Push,this);
+    set_fpred_param = n.advertiseService("Set_FpredParam",&fall_detection_mod::Set_FpredParam,this);
     pause_Sim = n.serviceClient<std_srvs::Empty>("gazebo/pause_physics");
 }
 
@@ -386,7 +391,7 @@ void fall_detection_mod::print_falldata(const char *filename)
 {
     std::ofstream outfile;
     outfile.open(filename, std::ios_base::app);
-    //outfile << Pforce <<" "<< Zpos<<" ";
+    outfile << Pforce <<" "<< Zpos<<" ";
     outfile << Rob_Orient(0)<<" "<<Rob_Orient(1)<<" ";
     outfile << fpred_time <<" ";
     outfile << fdetect_time <<" ";
@@ -790,7 +795,7 @@ double fall_detection_mod::normalize_data(const double &inst_val, const double &
     norm_val = std::abs(norm_val);
     if(norm_val >1.0)
         norm_val = 1.0;
-    else if(norm_val < 0.3)
+    else if(norm_val < 0.0)
         norm_val = 0.0;
     else
         norm_val = norm_val;
@@ -871,6 +876,7 @@ double fall_detection_mod::normIndiv_ind(const VectorXd &pos_ind, const VectorXd
 
     std::cout<<"Ind weights: "<<ind_wt.transpose()<<std::endl;
     std::cout<<"Indiv_ind: "<<indiv_ind.transpose()<<std::endl;
+    std::cout<<"zk_vec size: "<<zk_vec.size()<<std::endl;
     for(unsigned int j=0; j<5; j++)
     {
         indiv_norm(j) = indiv_ind(j)/m_ind(j);
@@ -1283,7 +1289,7 @@ void fall_detection_mod::Set_fallindV2(const Vector3d &inst_vec, const std::vect
 }
 
 // Setting the fallindicator value, given an instantaneous value
-void fall_detection_mod::Set_fallindD(const double &inst_val, const double &lmt_val, const char *RelOp)
+void fall_detection_mod::Set_fallindD(const double &inst_val, const double &lmt_val, const double &c_modf, const char *RelOp)
 {
     double diff_val;
 
@@ -1301,7 +1307,7 @@ void fall_detection_mod::Set_fallindD(const double &inst_val, const double &lmt_
     }
     else
     {
-        Min_fall_indicator.push_back(std::exp(-inst_val/lmt_val));
+        Min_fall_indicator.push_back(std::exp((-inst_val/lmt_val)/c_modf));
         Max_fall_indicator.push_back(0);
     }
 }
@@ -1609,8 +1615,8 @@ void fall_detection_mod::OptFlow_image()
         else if( !points[0].empty() )
         {
             std::cout<<"Feature point tracking"<<std::endl;
-            vector<uchar> status;
-            vector<float> err;
+            std::vector<uchar> status;
+            std::vector<float> err;
             if(prevGray.empty())
                 gray.copyTo(prevGray);
 
@@ -1981,6 +1987,7 @@ void fall_detection_mod::Extract_data()
     else
     {
         lft_Area = 0.0;
+        lft_SupPolygon = MatrixXd::Zero(1,3);
         std::cout<<"No contacts received from the simulator (Left foot) !!!"<<std::endl;
     }
 
@@ -2056,6 +2063,7 @@ void fall_detection_mod::Extract_data()
     else
     {
         rft_Area =0.0;
+        rft_SupPolygon = MatrixXd::Zero(1,3);
         std::cout<<"No contacts received from the simulator (Right foot) !!!"<<std::endl;
     }
 
@@ -2309,12 +2317,13 @@ void fall_detection_mod::Filter_data()
             Lft_force_mon = 0;
         footThres.row(0)<<max_thres.Lft_force_lmt,min_thres.Lft_force_lmt;
         temp = rob_filtData.filt_lft_Force.colwise().minCoeff();
-        Set_fallindD(temp(2),min_thres.Lft_force_lmt,"leq");
+        Set_fallindD(temp(2),min_thres.Lft_force_lmt,3.5,"leq");
         temp.setZero(3);
 
         lft_force_grad = gradient(rob_filtData.filt_lft_Force.col(2));
         temp_d = sDeviation(lft_force_grad);
-        Set_fallindD(temp_d,max_thres.LftF_grad,"geq");
+        Set_fallindD(temp_d,max_thres.LftF_grad,1.0,"geq");
+        Max_fall_indicator[Max_fall_indicator.size()-1] = Min_fall_indicator[Max_fall_indicator.size()-2];
         filter_dataV(rob_unfiltData.ufilt_lft_conArea,h_frate_ac,h_frate_ac,rob_filtData.filt_lft_conArea);
         temp_d2 = sDeviation(rob_filtData.filt_lft_conArea.tail(con_dat_size));
         double meanA = 0.0;
@@ -2340,12 +2349,12 @@ void fall_detection_mod::Filter_data()
             Rft_force_mon = 0;
 
         temp = rob_filtData.filt_rft_Force.colwise().minCoeff();
-        Set_fallindD(temp(2),min_thres.Rft_force_lmt,"leq");
+        Set_fallindD(temp(2),min_thres.Rft_force_lmt,3.5,"leq");
         temp.setZero(3);
         rft_force_grad = gradient(rob_filtData.filt_rft_Force.col(2));
         temp_d = sDeviation(rft_force_grad);
-        Set_fallindD(temp_d,max_thres.RftF_grad,"geq");
-
+        Set_fallindD(temp_d,max_thres.RftF_grad,1.0,"geq");
+        Max_fall_indicator[Max_fall_indicator.size()-1] = Min_fall_indicator[Max_fall_indicator.size()-2];
         filter_dataV(rob_unfiltData.ufilt_rft_conArea,h_frate_ac,h_frate_ac,rob_filtData.filt_rft_conArea);
 
         VectorXd rob_footArea = VectorXd::Zero(rob_ftArea.size());
@@ -2355,10 +2364,15 @@ void fall_detection_mod::Filter_data()
         }
         double mean_robA = rob_footArea.tail(con_dat_size).sum()/con_dat_size;
         std::cout<<"Robot mean contact area: "<<mean_robA<<std::endl;
-        Set_fallindD(mean_robA,0.0512,"leq");
+        Set_fallindD(mean_robA,0.0512,1.0,"leq");
 
-        temp_d2 = sDeviation(rob_footArea.tail(con_dat_size));
-        Set_fallindD(temp_d2,max_thres.Rft_area_lmt,"leq");
+            temp_d2 = sDeviation(rob_footArea.tail(con_dat_size));
+            Set_fallindD(temp_d2,max_thres.Rft_area_lmt,1.0,"leq");
+        if(mean_robA>0.0512)
+        {
+            Min_fall_indicator[Min_fall_indicator.size() - 1] = Min_fall_indicator[Min_fall_indicator.size() - 2];
+        }
+
         temp_d = 0.0;
 
         /*------------------------------------------------ Capture Point -----------------------------------*/
@@ -2379,7 +2393,7 @@ void fall_detection_mod::Filter_data()
         filter_dataV(rob_unfiltData.ufilt_opt_flow,h_frate_of,m_frate_of,rob_filtData.filt_opt_flow);
         temp_d = rob_filtData.filt_opt_flow.maxCoeff();
 
-        Set_fallindD(temp_d,max_thres.OpF_vel,"geq");
+        Set_fallindD(temp_d,max_thres.OpF_vel,1.0,"geq");
 
         VectorXd opt_flow_grad;
         opt_flow_grad.resize(rob_filtData.filt_opt_flow.size());
@@ -2387,7 +2401,7 @@ void fall_detection_mod::Filter_data()
 
         opt_flow_grad = gradient(rob_filtData.filt_opt_flow);
         temp_d = sDeviation(opt_flow_grad);
-        Set_fallindD(temp_d,max_thres.OpF_grad,"geq");
+        Set_fallindD(temp_d,max_thres.OpF_grad,1.0,"geq");
         std::cout<<"Standard deviation of optical flow gradient: "<<temp_d<<std::endl;
 
         VectorXd tempV1, tempV2, tempV;
@@ -2422,6 +2436,11 @@ void fall_detection_mod::Filter_data()
 
             fallData.MaxInd.assign(Max_fall_indicator.begin(),Max_fall_indicator.end());
             fallData.MinInd.assign(Min_fall_indicator.begin(),Min_fall_indicator.end());
+            tempV1(13) = tempV1(15);
+            tempV1(11) = tempV1(15);
+            tempV2(13) = tempV2(15);
+            tempV2(11) = tempV2(15);
+
         }
         fallData.MaxInd.push_back(0);
         fallData.MinInd.push_back(0);
@@ -2434,6 +2453,7 @@ void fall_detection_mod::Filter_data()
             else
                 tempV(k) = tempV1(k);
         }
+
         VectorXd sen_indivInd = VectorXd::Zero(6);
         sen_indivInd(0) = (tempV1.head(4).sum()+tempV2.head(4).sum())/4.0;
         sen_indivInd(1) = (tempV1.segment(4,2).sum()+tempV2.segment(4,2).sum())/3.0;
@@ -2451,6 +2471,9 @@ void fall_detection_mod::Filter_data()
         std::cout<<"tempV1: "<<tempV1.transpose()<<std::endl;
         std::cout<<"tempV2: "<<tempV2.transpose()<<std::endl;
         std::cout<<"tempV: "<<tempV.sum()<<std::endl;
+        std::cout<<"indThres: "<<indThres<<std::endl;
+
+        fallData.FallIndicator = normIndiv_ind(tempV1, tempV2);
 
         // Kalman Filter update
         xk_1 = tempV.segment(10,6);
@@ -2461,8 +2484,14 @@ void fall_detection_mod::Filter_data()
         sen_indivInd(5) = fallData.FallIndicator;
         //print_MatV("Sensor_FIndicators_Wnoise.txt",sen_indivInd);
         //fallData.FallIndicator = normIndiv_ind(tempV1, tempV2);
-        if((fallData.FallIndicator>=indThres)||(F_ind.size()>1))
+        if((fallData.FallIndicator>=indThres))
+        {
             F_ind.push_back(fallData.FallIndicator);
+        }
+        else
+        {
+            F_ind.clear();
+        }
         Max_fall_indicator.clear();
         Min_fall_indicator.clear();
     }
@@ -2493,6 +2522,7 @@ void fall_detection_mod::Publish_data()
     pub1.publish(fallData);
 
     std::cout<<"Fall Indicator: "<<fallData.FallIndicator<<std::endl;
+    std::cout<<"inivec[19]: "<<ini_vec[19]<<std::endl;
     unsigned int _Lfoot_Ocon = 0, _Rfoot_Ocon = 0;
     if(F_ind.size()>=Mcon)
     {
@@ -2557,7 +2587,18 @@ void fall_detection_mod::Publish_data()
             std::cout<<"Total impulse applied: "<<impulse<<std::endl;
             impulse = 0.0;
         }
-        print_falldata("/home/rajesh/catkin_ws/devel/lib/fall_detection/Fall_PredDet_011216_KMF_Wnoise.txt");
+        print_falldata("/home/rajesh/catkin_ws/devel/lib/fall_detection/Fall_PredDet_09042017_KMF_tunInd.txt");
+        std::cout<<"Enters the fall detection module"<<std::endl;
+    }
+
+    if(((std::abs(Q_sense(3))>=1.48)||((std::abs(Q_sense(4)))>=1.48))&&(fall_detect == 0)&&(fall_predict == 0))
+    {
+        std_srvs::Empty srv;
+        pause_Sim.call(srv);
+
+        std::cout<<"Simulation paused (fall detection failure) !!!"<<std::endl;
+
+        print_falldata("/home/rajesh/catkin_ws/devel/lib/fall_detection/Fall_PredDet_09042017_KMF_tunInd.txt");
         std::cout<<"Enters the fall detection module"<<std::endl;
     }
 
@@ -2583,3 +2624,49 @@ bool fall_detection_mod::Push(fall_detection::PushStructCmd::Request &req, fall_
     return(true);
 }
 
+bool fall_detection_mod::Set_FpredParam(fall_detection::FpredParam::Request &req,
+                                        fall_detection::FpredParam::Response &resp)
+{
+    unsigned int nParam = 0;
+    nParam = req.ParamVec.size();
+
+    for (unsigned int j=0;j<nParam;j++)
+    {
+        ini_vec[j] = req.ParamVec[j];
+
+        if(j==0)
+            monitor_bwidth = ini_vec[j];
+        else if(j==1)
+            Mcon = ini_vec[j];
+        else if(j==7)
+            dist_det = ini_vec[j];
+        else if(j==8)
+            velC_size = ini_vec[j];
+        else if(j==9)
+        {
+            velLimit(0) = ini_vec[j];
+            velLimit(1) = ini_vec[j+1];
+        }
+        else if(j==11)
+        {
+            Mtime_Limit(0) = ini_vec[j];
+            Mtime_Limit(1) = ini_vec[j+1];
+        }
+        else if(j==18)
+            con_datSize = ini_vec[j];
+        else
+            indThres = ini_vec[j];
+    }
+
+    cg_wt = ini_vec[2];
+    zmp_wt = ini_vec[3];
+    imu_wt = ini_vec[4];
+    con_wt = ini_vec[5];
+    vis_wt = ini_vec[6];
+
+
+    /*std::cout<<"last element: "<<req.ParamVec[19]<<std::endl;
+    std_srvs::Empty srv;
+    pause_Sim.call(srv);*/
+    return (true);
+}
