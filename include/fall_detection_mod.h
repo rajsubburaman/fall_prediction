@@ -52,6 +52,7 @@
 #include <fall_detection/RvizMarkers.h>
 #include <fall_detection/MultiArray.h>
 #include <custom_msg/RvizMarkersSep.h>
+#include <custom_srvs/InitCtrlFall.h>
 
 using namespace RigidBodyDynamics;
 using namespace Eigen;
@@ -78,7 +79,7 @@ private:
 
     // Services
     ros::ServiceServer apply_force, set_fpred_param;
-    ros::ServiceClient pause_Sim;
+    ros::ServiceClient pause_Sim, act_CtrlFall, Deact_CtrlFall;
 
     // Sensor msgs
     sensor_msgs::JointState sen_jnt;
@@ -227,7 +228,7 @@ private:
 
 public:
 
-      unsigned int fall_predict, fall_detect;
+      unsigned int fall_predict, fall_detect, pause_node;
       fall_detection_mod(Model model0);
       ~fall_detection_mod();
       void get_iniParam(const char* filename);
@@ -368,5 +369,7 @@ public:
       void OptFlow_image();
       void LeftCam_Callback(const sensor_msgs::ImageConstPtr &msg_img);
       void capture_point();
+      void cfall_server();
+      void Dcfall_server();
 };
 #endif

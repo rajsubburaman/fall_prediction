@@ -231,6 +231,8 @@ void fall_detection_mod::init_Srvs()
     apply_force = n.advertiseService("Push",&fall_detection_mod::Push,this);
     set_fpred_param = n.advertiseService("Set_FpredParam",&fall_detection_mod::Set_FpredParam,this);
     pause_Sim = n.serviceClient<std_srvs::Empty>("gazebo/pause_physics");
+    act_CtrlFall = n.serviceClient<custom_srvs::InitCtrlFall>("Activate_CtrlFall");
+    Deact_CtrlFall = n.serviceClient<custom_srvs::InitCtrlFall>("Activate_CtrlFall");
 }
 
 // To clear the Threshold data structure
@@ -2088,7 +2090,7 @@ void fall_detection_mod::Extract_data()
     fallData.rob_conArea.clear();
     fallData.Lfeet_conArea.push_back(lft_Area);
     fallData.Rfeet_conArea.push_back(rft_Area);
-    if(rob_SupPolygon.rows()>=1)
+    if(rob_SupPolygon.rows()>2)
          fallData.rob_conArea.push_back(robot1->polyArea(rob_SupPolygon));
     else
          fallData.rob_conArea.push_back(0);
@@ -2097,7 +2099,7 @@ void fall_detection_mod::Extract_data()
     {
         rob_unfiltData.ufilt_lft_conArea.push_back(lft_Area);
         rob_unfiltData.ufilt_rft_conArea.push_back(rft_Area);
-        if(rob_SupPolygon.rows()>=1)
+        if(rob_SupPolygon.rows()>2)
             rob_ftArea.push_back(robot1->polyArea(rob_SupPolygon));
         else
             rob_ftArea.push_back(0);
@@ -2108,7 +2110,7 @@ void fall_detection_mod::Extract_data()
         rob_unfiltData.ufilt_lft_conArea.push_back(lft_Area);
         rob_unfiltData.ufilt_rft_conArea.erase(rob_unfiltData.ufilt_rft_conArea.begin());
         rob_unfiltData.ufilt_rft_conArea.push_back(rft_Area);
-        if(rob_SupPolygon.rows()>=1)
+        if(rob_SupPolygon.rows()>2)
         {
             rob_ftArea.erase(rob_ftArea.begin());
             rob_ftArea.push_back(robot1->polyArea(rob_SupPolygon));
@@ -2554,8 +2556,10 @@ void fall_detection_mod::Publish_data()
         std_srvs::Empty srv;
         if(fall_predict == 0)
         {
-            pause_Sim.call(srv);
+
             fall_predict = 1;
+            cfall_server();
+            //pause_Sim.call(srv);
             std::cout<<"Simulation paused (fall prediction) !!!"<<std::endl;
             std::cout<<"Disturbance direction: "<<dist_dir<<std::endl;
             Pforce_mag.push_back(Pf_mag);
@@ -2567,10 +2571,12 @@ void fall_detection_mod::Publish_data()
     if(((std::abs(Q_sense(3))>=1.48)||((std::abs(Q_sense(4)))>=1.48))&&(fall_detect == 0)&&(fall_predict == 1))
     {
         std_srvs::Empty srv;
-        pause_Sim.call(srv);
+
         fall_detect = 1;
         std::cout<<"Simulation paused (fall detection) !!!"<<std::endl;
+        Dcfall_server();
         fdetect_time = secs;
+        pause_Sim.call(srv);
         std::cout<<"Fall prediction time: "<<fpred_time<<std::endl;
         std::cout<<"Fall detection time: "<<fdetect_time<<std::endl;
         double impulse = 0.0;
@@ -2587,18 +2593,18 @@ void fall_detection_mod::Publish_data()
             std::cout<<"Total impulse applied: "<<impulse<<std::endl;
             impulse = 0.0;
         }
-        print_falldata("/home/rajesh/catkin_ws/devel/lib/fall_detection/Fall_PredDet_09042017_KMF_tunInd.txt");
+        //print_falldata("/home/rajesh/catkin_ws/devel/lib/fall_detection/Fall_PredDet_09042017_KMF_tunInd.txt");
         std::cout<<"Enters the fall detection module"<<std::endl;
     }
 
     if(((std::abs(Q_sense(3))>=1.48)||((std::abs(Q_sense(4)))>=1.48))&&(fall_detect == 0)&&(fall_predict == 0))
     {
-        std_srvs::Empty srv;
-        pause_Sim.call(srv);
+        //std_srvs::Empty srv;
+        //pause_Sim.call(srv);
 
         std::cout<<"Simulation paused (fall detection failure) !!!"<<std::endl;
 
-        print_falldata("/home/rajesh/catkin_ws/devel/lib/fall_detection/Fall_PredDet_09042017_KMF_tunInd.txt");
+        //print_falldata("/home/rajesh/catkin_ws/devel/lib/fall_detection/Fall_PredDet_09042017_KMF_tunInd.txt");
         std::cout<<"Enters the fall detection module"<<std::endl;
     }
 
@@ -2623,6 +2629,39 @@ bool fall_detection_mod::Push(fall_detection::PushStructCmd::Request &req, fall_
 
     return(true);
 }
+
+void fall_detection_mod::cfall_server()
+{
+    custom_srvs::InitCtrlFall cfall_srv;
+    cfall_srv.request.FallPred = 1.0;
+    if (act_CtrlFall.call(cfall_srv))
+    {
+        pause_node = cfall_srv.response.ExecCFall;
+        std::cout<<"Executing Controlled Fall !!"<<std::endl;
+        //ROS_INFO("Executing controlled fall: %f", (unsigned int)cfall_srv.response.ExecCFall);
+    }
+    else
+    {
+        ROS_ERROR("Failed to call service Activate_CtrlFall");
+    }
+}
+
+void fall_detection_mod::Dcfall_server()
+{
+    custom_srvs::InitCtrlFall cfall_srv;
+    cfall_srv.request.FallPred = 0.0;
+    if (Deact_CtrlFall.call(cfall_srv))
+    {
+        pause_node = cfall_srv.response.ExecCFall;
+        std::cout<<"Disabling Controlled Fall !!"<<std::endl;
+        //ROS_INFO("Executing controlled fall: %f", (unsigned int)cfall_srv.response.ExecCFall);
+    }
+    else
+    {
+        ROS_ERROR("Failed to call service Activate_CtrlFall");
+    }
+}
+
 
 bool fall_detection_mod::Set_FpredParam(fall_detection::FpredParam::Request &req,
                                         fall_detection::FpredParam::Response &resp)

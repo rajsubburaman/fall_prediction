@@ -15,6 +15,7 @@ find_package(catkin REQUIRED
   cv_bridge
   image_transport
   custom_msg
+  custom_srvs
 )
 
 find_package(RBDL COMPONENTS URDFReader REQUIRED)
