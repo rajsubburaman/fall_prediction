@@ -14,6 +14,7 @@
 #include <std_msgs/Float64MultiArray.h>
 #include <std_srvs/Empty.h>
 #include <fall_detection/PushStructCmd.h>
+#include <fall_detection/FpredParam.h>
 #include <sensor_msgs/JointState.h>
 #include <gazebo_msgs/ModelStates.h>
 #include <sensor_msgs/Imu.h>
@@ -73,7 +74,7 @@ private:
                    torso_1, torso_2, torso_3, neck_1, neck_2;
 
     // Services
-    ros::ServiceServer apply_force;
+    ros::ServiceServer apply_force, set_fpred_param;
     ros::ServiceClient pause_Sim;
 
     // Sensor msgs
@@ -94,9 +95,9 @@ private:
 
     VectorXd Q, Qd, Qdd, Rob_Orient;
     VectorXd Q_sense, Qd_sense, IMU_sense, R_FT_sense, L_FT_sense, R_PR_sense, L_PR_sense;
-    Vector3d robCOM, CoG_vel, CoG_vel_dt, CoG_Acc, rob_ZMP, set_Vel;
+    Vector3d robCOM, robCOM_dt, CoG_vel, CoG_vel_dt, CoG_Acc, rob_ZMP, set_Vel;
     Vector3d Lf_conPos_Uthres, Lf_conPos_Lthres, Rf_conPos_Uthres, Rf_conPos_Lthres, Pf_mag, Capture_point;
-    Vector2d dist_Vel;
+    Vector2d dist_Vel,velLimit, Mtime_Limit;
     MatrixXd lft_SupPolygon, rft_SupPolygon, rob_SupPolygon;    
     MatrixXd norm_mat, thres_mat;
 
@@ -118,6 +119,7 @@ private:
     std::vector<double> Min_fall_indicator;
     std::vector<double> rob_ftArea;
     std::vector<double> F_ind;
+    std::vector<double> ini_vec;
     std::vector<Vector3d> Pforce_mag;
     std::vector<double> Pf_set;
     std::ofstream outfile;
@@ -127,8 +129,9 @@ private:
     double dt,t1,t2;
     double Pforce, Zpos, Pangle;
     double lft_Area, rft_Area;
-    double tol, con_ratio;
-    double ros_time, fpred_time, fdetect_time;
+    double tol, con_ratio,con_datSize, indThres;
+    double ros_time, fpred_time, fdetect_time,dist_det, velC_size;
+    double noise_mean, noise_std_dev;
     unsigned int monitor_bwidth, retract_ram;
     unsigned int dataCount, threshold_set, dist_dir,vel_dcount;
     unsigned int Rft_force_mon, Lft_force_mon, ext_Lft_con, ext_Rft_con, Mcon;
@@ -230,6 +233,7 @@ public:
       void init_Srvs();
       void clear_thresData(Thresholds &d_thres);
       void set_thresholds();
+      void get_iniParam(const char *filename);
       void Init();      
       void Extract_data();
       void Filter_data();
@@ -316,6 +320,10 @@ public:
                      const double &mean,
                      const double &std_dev);
 
+      void add_noiseD(double &data,
+                      const double &mean,
+                      const double &std_dev);
+
       void Set_fallindV2(const Vector3d &inst_vec,
                          const std::vector<double> &Ulmt_vec,
                          const std::vector<double> &Llmt_vec,
@@ -353,7 +361,8 @@ public:
 
       bool Push(fall_detection::PushStructCmd::Request &req,
                 fall_detection::PushStructCmd::Response &resp);
-
+      bool Set_FpredParam(fall_detection::FpredParam::Request &req,
+                        fall_detection::FpredParam::Response &resp);
       void PF_callback(const gazebo_msgs::ContactsState &msg_PF);
       void SupPolyg_callback(const geometry_msgs::PolygonStamped &msg_SupPolyg);
       void OptFlow_image();

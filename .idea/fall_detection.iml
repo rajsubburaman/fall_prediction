@@ -22,32 +22,30 @@
     <orderEntry type="module-library">
       <library name="Header Search Paths">
         <CLASSES>
-          <root url="file:///usr/lib/gcc/x86_64-linux-gnu/4.8/include" />
-          <root url="file:///usr/lib/gcc/x86_64-linux-gnu/4.8/include-fixed" />
+          <root url="file:///usr/lib/gcc/x86_64-linux-gnu/5/include-fixed" />
+          <root url="file:///usr/lib/gcc/x86_64-linux-gnu/5/include" />
           <root url="file:///usr/include" />
           <root url="file:///usr/local/include" />
-          <root url="file:///usr/local/MATLAB/R2015b/extern/include" />
-          <root url="file:///opt/ros/indigo/include" />
+          <root url="file:///opt/ros/kinetic/include" />
           <root url="file://$MODULE_DIR$/../../devel/include" />
           <root url="file://$USER_HOME$/.CLion2016.2/system/cmake/generated/fall_detection-4fa26da9/4fa26da9/Release/devel/include" />
           <root url="file://$USER_HOME$/.CLion2016.2/system/cmake/generated/fall_detection-4fa26da9/4fa26da9/Debug/devel/include" />
           <root url="file://$USER_HOME$/.CLion2016.2/system/cmake/generated/fall_detection-4fa26da9/4fa26da9/RelWithDebInfo/devel/include" />
           <root url="file://$USER_HOME$/.CLion2016.2/system/cmake/generated/fall_detection-4fa26da9/4fa26da9/MinSizeRel/devel/include" />
-          <root url="file://$USER_HOME$/robotology-superbuild/build/install/include" />
+          <root url="file://$USER_HOME$/advr-superbuild/build/install/include" />
         </CLASSES>
         <SOURCES>
-          <root url="file:///usr/lib/gcc/x86_64-linux-gnu/4.8/include" />
-          <root url="file:///usr/lib/gcc/x86_64-linux-gnu/4.8/include-fixed" />
+          <root url="file:///usr/lib/gcc/x86_64-linux-gnu/5/include-fixed" />
+          <root url="file:///usr/lib/gcc/x86_64-linux-gnu/5/include" />
           <root url="file:///usr/include" />
           <root url="file:///usr/local/include" />
-          <root url="file:///usr/local/MATLAB/R2015b/extern/include" />
-          <root url="file:///opt/ros/indigo/include" />
+          <root url="file:///opt/ros/kinetic/include" />
           <root url="file://$MODULE_DIR$/../../devel/include" />
           <root url="file://$USER_HOME$/.CLion2016.2/system/cmake/generated/fall_detection-4fa26da9/4fa26da9/Release/devel/include" />
           <root url="file://$USER_HOME$/.CLion2016.2/system/cmake/generated/fall_detection-4fa26da9/4fa26da9/Debug/devel/include" />
           <root url="file://$USER_HOME$/.CLion2016.2/system/cmake/generated/fall_detection-4fa26da9/4fa26da9/RelWithDebInfo/devel/include" />
           <root url="file://$USER_HOME$/.CLion2016.2/system/cmake/generated/fall_detection-4fa26da9/4fa26da9/MinSizeRel/devel/include" />
-          <root url="file://$USER_HOME$/robotology-superbuild/build/install/include" />
+          <root url="file://$USER_HOME$/advr-superbuild/build/install/include" />
         </SOURCES>
       </library>
     </orderEntry>

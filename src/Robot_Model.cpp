@@ -111,27 +111,6 @@ void Robot_Model::Get_COG(const VectorXd &q0, const VectorXd &qd0, double &_tot_
  MatrixXd link_mCoG = MatrixXd::Zero(nBody-6,3);
  MatrixXd link_CoG = MatrixXd::Zero(nBody-6,3);
 
- /*for(unsigned int i=0;i<link_mass.size();i++)
- {
-     link_mass(i) = Robot1.mBodies[i+floatingDOF].mMass;
-     temp_CoG = ((Robot1.mBodies[i+floatingDOF]).mCenterOfMass);
-     std::cout<<"Link name: "<<Robot1.GetBodyName(i+floatingDOF)<<std::endl;
-     std::cout<<"link_mass: "<<link_mass(i)<<std::endl;
-
-     link_CoG.row(i) = CalcBodyToBaseCoordinates(Robot1,q0,(i+floatingDOF),temp_CoG,false);
-     std::cout<<"link_CoG:"<<" "<<link_CoG.row(i)<<std::endl;
-     std::cout<<"---------------------------------------------------------------------------------"<<std::endl;
-     link_mCoG.row(i) = link_mass(i)*link_CoG.row(i);
- }
- _tot_mass = link_mass.sum();
- for(unsigned int j=0;j<_CoM.size();j++)
- {
- _CoM(j) = link_mCoG.col(j).sum()/_tot_mass;
- }*/
-    //std::cout<<"link_CoG:"<<" "<<link_CoG<<std::endl;
-    //std::cout<<"base_link CoG:"<<" "<<Robot1.mBodies[6].mCenterOfMass.transpose()<<std::endl;
-    //std::cout<<"link_mCoG:"<<" "<<link_mCoG<<std::endl;
-
     double mass;
     Math::Vector3d CoM(0.0,0.0,0.0);
     RigidBodyDynamics::Utils::CalcCenterOfMass(Robot1,q0,qd0,mass,CoM,NULL,NULL,true);
@@ -170,28 +149,7 @@ void Robot_Model::Get_COG_Velocity(const VectorXd &q0, const VectorXd &qd0, cons
     Vector3d relPos(0.0,0.0,0.0);
     RigidBodyDynamics::Utils::CalcCenterOfMass(Robot1,q0,qd0,tot_mass,tempVel,&tempCoG_Vel,NULL,true);
     tot_mass = 0.0;
-    /*for(unsigned int i=0;i<nBody-6;i++)
-    {
-        //std::cout<<"Body name: "<<Robot1.GetBodyName(i+6)<<std::endl;
-        //std::cout<<"Position: "<<(CalcBodyToBaseCoordinates(Robot1,zerovec,i,relPos,true)).transpose()<<std::endl;
-        mass = Robot1.mBodies[i+6].mMass;
-        tempVel.setZero(3);
-        tempVel = CalcPointVelocity(Robot1,q0,qd0,i+6,relPos,true);
-        //std::cout<<"Link velocity: "<<tempVel.transpose()<<std::endl;
-        // tempVel1 = linkVel[i];
-        _cogVel = _cogVel + (mass*tempVel);
-        //gazVel = gazVel + (mass*tempVel1);
-        tot_mass = mass + tot_mass;
-        //std::cout<<"Link velocity: "<<tempVel.transpose()<<std::endl;
-        //std::cout<<"Link velocity (gazebo): "<<tempVel1.transpose()<<std::endl;
-    }
-    _cogVel = _cogVel/tot_mass;
-    gazVel = gazVel/tot_mass;
 
-    std::cout<<"Cog velocity: "<<_cogVel.transpose()<<std::endl;
-    std::cout<<"Cog velocity (summation): "<<_cogVel.transpose()<<std::endl;
-    // std::cout<<"Cog velocity (gazebo): "<<gazVel.transpose()<<std::endl;*/
-    //std::cout<<"total mass: "<<tot_mass<<std::endl;
     _cogVel = tempCoG_Vel;
 }
 
@@ -422,8 +380,11 @@ void Robot_Model::ht_filter(const VectorXi &_sInd, const MatrixXd &_projPts, con
 std::vector<unsigned int> Robot_Model::Extract_indices(const VectorXd &Ang_vec, const double &cutoff, const char *RelOp)
 {
     Matrix<bool,Dynamic,1> result;
+    std::vector<unsigned int>indices;
     std::ptrdiff_t k=0;
     //std::cout<<"Extract_indices input vector size:"<<" "<<Ang_vec.size()<<std::endl;
+    if(Ang_vec.size()>0)
+    {
     if(RelOp=="geq")
     {
         result = ((Ang_vec.array())>=cutoff);
@@ -438,7 +399,7 @@ std::vector<unsigned int> Robot_Model::Extract_indices(const VectorXd &Ang_vec, 
     }
 
     double res2=1;
-    std::vector<unsigned int>indices;
+
     while(res2==1)
     {
         res2 = (result.array()).maxCoeff(&k);
@@ -467,7 +428,7 @@ std::vector<unsigned int> Robot_Model::Extract_indices(const VectorXd &Ang_vec, 
     }
     //std::cout<<"indices: "<<" "<<indices.transpose()<<std::endl;
     //std::cout<<"k value from extract indices func: "<<" "<<k<<std::endl;*/
-
+    }
     return(indices);
 }
 
@@ -1029,169 +990,159 @@ void Robot_Model::Get_SupPolygon2(const MatrixXd &lft_conPts, const MatrixXd &rf
     if(rft_conPts.rows()>=1)
     tot_conPts.bottomRows(rft_conPts.rows()) = rft_conPts;
 //    std::cout<<"Initialization issue: "<<std::endl;
-    double xmax,xmin,ymax,ymin;
-    unsigned int xM_ind,xm_ind,yM_ind,ym_ind;
-    double npts = tot_conPts.rows();
+    if(tot_conPts.rows()>2) {
 
-    xmax = tot_conPts.col(0).maxCoeff(&xM_ind);
-    xmin = tot_conPts.col(0).minCoeff(&xm_ind);
+        double xmax, xmin, ymax, ymin;
+        unsigned int xM_ind, xm_ind, yM_ind, ym_ind;
+        double npts = tot_conPts.rows();
 
-    ymax = tot_conPts.col(1).maxCoeff(&yM_ind);
-    ymin = tot_conPts.col(1).minCoeff(&ym_ind);
+        xmax = tot_conPts.col(0).maxCoeff(&xM_ind);
+        xmin = tot_conPts.col(0).minCoeff(&xm_ind);
 
-    VectorXi bInd(4);
-    bInd << xM_ind,yM_ind,xm_ind,ym_ind;
-    Vector3d P_orig = tot_conPts.row(xM_ind);
-    Vector3d temp(0.0,0.0,0.0);
-    std::vector<Vector3d> B_pts;
-    std::vector<Vector3d> pts;
-    std::vector<unsigned int> bInd_f,temp1;
-    VectorXi temp2;
+        ymax = tot_conPts.col(1).maxCoeff(&yM_ind);
+        ymin = tot_conPts.col(1).minCoeff(&ym_ind);
 
-    //std::cout<<bInd.transpose()<<std::endl;
-    for(unsigned int i=0;i<bInd.size();i++)
-    {
-        temp1 = Extract_indices2(bInd.head(i+1),bInd(i),"");
-        if(temp1.size()==1)
-            bInd_f.push_back(bInd(i));
-    }
+        VectorXi bInd(4);
+        bInd << xM_ind, yM_ind, xm_ind, ym_ind;
+        Vector3d P_orig = tot_conPts.row(xM_ind);
+        Vector3d temp(0.0, 0.0, 0.0);
+        std::vector<Vector3d> B_pts;
+        std::vector<Vector3d> pts;
+        std::vector<unsigned int> bInd_f, temp1;
+        VectorXi temp2;
+
+        //std::cout<<bInd.transpose()<<std::endl;
+        for (unsigned int i = 0; i < bInd.size(); i++) {
+            temp1 = Extract_indices2(bInd.head(i + 1), bInd(i), "");
+            if (temp1.size() == 1)
+                bInd_f.push_back(bInd(i));
+        }
 //    std::cout<<"Border pts index: "<<std::endl;
 //    std::cout<<bInd_f.size()<<std::endl;
-    for(unsigned int j=0;j<bInd_f.size();j++)
-    {
-        B_pts.push_back(tot_conPts.row(bInd_f[j]));
-    }
-    B_pts.push_back(P_orig);
+        for (unsigned int j = 0; j < bInd_f.size(); j++) {
+            B_pts.push_back(tot_conPts.row(bInd_f[j]));
+        }
+        B_pts.push_back(P_orig);
 
-    MatrixXd NoPlanes = MatrixXd::Zero(bInd_f.size(),6);
+        MatrixXd NoPlanes = MatrixXd::Zero(bInd_f.size(), 6);
 //    std::cout<<"NoPlanes size: "<<NoPlanes.rows()<<"x"<<NoPlanes.cols()<<std::endl;
-    for(unsigned int k=0;k<bInd_f.size();k++)
-    {
-        MatrixXd tempMat = MatrixXd::Zero(1,3);
-        tempMat.row(0) = B_pts[k];
-        NoPlanes.block(k,0,1,3) = tempMat;
-        tempMat.row(0) = B_pts[k+1];
-        NoPlanes.block(k,3,1,3) = tempMat;
-    }
+        for (unsigned int k = 0; k < bInd_f.size(); k++) {
+            MatrixXd tempMat = MatrixXd::Zero(1, 3);
+            tempMat.row(0) = B_pts[k];
+            NoPlanes.block(k, 0, 1, 3) = tempMat;
+            tempMat.row(0) = B_pts[k + 1];
+            NoPlanes.block(k, 3, 1, 3) = tempMat;
+        }
 
-    temp2 = VectorXi::Zero(bInd_f.size());
-    for(unsigned int ii=0;ii<bInd_f.size();ii++)
-    {
-        temp2(ii) = bInd_f[ii];
-    }
+        temp2 = VectorXi::Zero(bInd_f.size());
+        for (unsigned int ii = 0; ii < bInd_f.size(); ii++) {
+            temp2(ii) = bInd_f[ii];
+        }
 //    std::cout<<"Border pts index: "<<std::endl;
 //    std::cout<<temp2.transpose()<<std::endl;
-    for(unsigned int l=0;l<npts;l++)
-    {
-        temp1 = Extract_indices2(temp2,l," ");
-        if(temp1.size()==0)
-            pts.push_back(tot_conPts.row(l));
-    }
-
-    MatrixXd dist_pts = MatrixXd::Zero(pts.size(),NoPlanes.rows());
-    MatrixXd Proj_pt = MatrixXd::Zero(pts.size(),NoPlanes.rows()*3);
-    MatrixXd temp_p1,temp_p2 = MatrixXd::Zero(1,3);
-    Vector3d temp_projPt;
-    unsigned int p_cnt = 0;
-    //std::cout<<"Working fine !!!"<<std::endl;
-    //std::cout<<"pts size: "<<pts.size()<<std::endl;
-    for(unsigned int jj=0;jj<pts.size();jj++)
-    {
-        for(unsigned int ii=0;ii<NoPlanes.rows();ii++)
-        {
-           // std::cout<<"Problems here !!"<<std::endl;
-            temp_p1 = NoPlanes.block(ii,0,1,3);
-            temp_p2 = NoPlanes.block(ii,3,1,3);
-            Plane_dist(temp_p1,temp_p2,pts[jj],dist_pts(jj,ii),temp_projPt);
-            temp_p1.row(0) = temp_projPt;
-            Proj_pt.block(jj,ii*3,1,3) = temp_p1;
+        for (unsigned int l = 0; l < npts; l++) {
+            temp1 = Extract_indices2(temp2, l, " ");
+            if (temp1.size() == 0)
+                pts.push_back(tot_conPts.row(l));
         }
-    }
 
-    std::vector<unsigned int> pt_row,pt_col,p_row1,p_col1;
-
-    VectorXi sInd;
-    double cval,cInd;
-    double tol = 0.005;
-    for (unsigned int ii=0;ii<NoPlanes.rows();ii++)
-    {
-        /*std::cout<<"------------------------------------------- Plane"<<ii+1<<"----------------------------------"<<std::endl;
-        std::cout<<"Distance points: "<<std::endl;
-        std::cout<<dist_pts.col(ii).transpose()<<std::endl;*/
-        temp1 = Extract_indices(dist_pts.col(ii),tol,"geq");
-        sInd = VectorXi::Zero(temp1.size());
-        p_row1.clear();
-        p_col1.clear();
-        for (unsigned int jj=0;jj<temp1.size();jj++)
-        {
-            sInd(jj) = temp1[jj];
+        MatrixXd dist_pts = MatrixXd::Zero(pts.size(), NoPlanes.rows());
+        MatrixXd Proj_pt = MatrixXd::Zero(pts.size(), NoPlanes.rows() * 3);
+        MatrixXd temp_p1, temp_p2 = MatrixXd::Zero(1, 3);
+        Vector3d temp_projPt;
+        unsigned int p_cnt = 0;
+        //std::cout<<"Working fine !!!"<<std::endl;
+        //std::cout<<"pts size: "<<pts.size()<<std::endl;
+        for (unsigned int jj = 0; jj < pts.size(); jj++) {
+            for (unsigned int ii = 0; ii < NoPlanes.rows(); ii++) {
+                // std::cout<<"Problems here !!"<<std::endl;
+                temp_p1 = NoPlanes.block(ii, 0, 1, 3);
+                temp_p2 = NoPlanes.block(ii, 3, 1, 3);
+                Plane_dist(temp_p1, temp_p2, pts[jj], dist_pts(jj, ii), temp_projPt);
+                temp_p1.row(0) = temp_projPt;
+                Proj_pt.block(jj, ii * 3, 1, 3) = temp_p1;
+            }
         }
+
+        std::vector<unsigned int> pt_row, pt_col, p_row1, p_col1;
+
+        VectorXi sInd;
+        double cval, cInd;
+        double tol = 0.005;
+        for (unsigned int ii = 0; ii < NoPlanes.rows(); ii++) {
+            /*std::cout<<"------------------------------------------- Plane"<<ii+1<<"----------------------------------"<<std::endl;
+            std::cout<<"Distance points: "<<std::endl;
+            std::cout<<dist_pts.col(ii).transpose()<<std::endl;*/
+            temp1 = Extract_indices(dist_pts.col(ii), tol, "geq");
+            sInd = VectorXi::Zero(temp1.size());
+            p_row1.clear();
+            p_col1.clear();
+            for (unsigned int jj = 0; jj < temp1.size(); jj++) {
+                sInd(jj) = temp1[jj];
+            }
 //        std::cout<<"sInd size: "<<sInd.size()<<std::endl;
-        if(sInd.size()>0)
-        {
-            cval = dist_pts.col(ii).maxCoeff(&cInd);
+            if (sInd.size() > 0) {
+                cval = dist_pts.col(ii).maxCoeff(&cInd);
 
-            if(sInd.size()==1)
-            {
-                pt_row.push_back(cInd);
-                pt_col.push_back(ii);
-            }
-            else
-            {
-                VectorXi filt_pts;
+                if (sInd.size() == 1) {
+                    pt_row.push_back(cInd);
+                    pt_col.push_back(ii);
+                } else {
+                    VectorXi filt_pts;
 
-                ht_filter(sInd,Proj_pt.block(0,ii*3,Proj_pt.rows(),3),NoPlanes.row(ii),dist_pts.col(ii),filt_pts);
+                    ht_filter(sInd, Proj_pt.block(0, ii * 3, Proj_pt.rows(), 3), NoPlanes.row(ii), dist_pts.col(ii),
+                              filt_pts);
 //                std::cout<<"filt_pts: "<<filt_pts.transpose()<<std::endl;
-                std::vector<unsigned int>cInd1 = Extract_indices2(filt_pts,1," ");
-                double d_pt2 = 0.0;
-                VectorXd d_pt = VectorXd::Zero(cInd1.size(),1);
+                    std::vector<unsigned int> cInd1 = Extract_indices2(filt_pts, 1, " ");
+                    double d_pt2 = 0.0;
+                    VectorXd d_pt = VectorXd::Zero(cInd1.size(), 1);
 
-                for (unsigned int kk=0;kk<cInd1.size();kk++)
-                {
-                    d_pt(kk) = (NoPlanes.block(ii,0,1,3).transpose()-pts[sInd(cInd1[kk])]).norm();
-                }
+                    for (unsigned int kk = 0; kk < cInd1.size(); kk++) {
+                        d_pt(kk) = (NoPlanes.block(ii, 0, 1, 3).transpose() - pts[sInd(cInd1[kk])]).norm();
+                    }
 //                std::cout<<"cInd1 size: "<<cInd1.size()<<std::endl;
-                //p_col1 = VectorXi::Zero(cInd1.size());
-                //p_row1 = VectorXi::Zero(cInd1.size());
-                for(unsigned int ll=0;ll<cInd1.size();ll++)
-                {
-                    unsigned int mpInd;
-                    d_pt2 = d_pt.minCoeff(&mpInd);
-                    //std::cout<<sInd(cInd1[mpInd])<<std::endl;
-                    p_row1.push_back(sInd(cInd1[mpInd]));
-                    //std::cout<<p_row1[ll]<<std::endl;
-                    p_col1.push_back(ii);
-                    d_pt(mpInd) = 1000;
+                    //p_col1 = VectorXi::Zero(cInd1.size());
+                    //p_row1 = VectorXi::Zero(cInd1.size());
+                    for (unsigned int ll = 0; ll < cInd1.size(); ll++) {
+                        unsigned int mpInd;
+                        d_pt2 = d_pt.minCoeff(&mpInd);
+                        //std::cout<<sInd(cInd1[mpInd])<<std::endl;
+                        p_row1.push_back(sInd(cInd1[mpInd]));
+                        //std::cout<<p_row1[ll]<<std::endl;
+                        p_col1.push_back(ii);
+                        d_pt(mpInd) = 1000;
+                    }
                 }
             }
-        }
 
-        for(unsigned int ij=0;ij<p_row1.size();ij++)
-        {
-            pt_row.push_back(p_row1[ij]);
-            pt_col.push_back(p_col1[ij]);
+            for (unsigned int ij = 0; ij < p_row1.size(); ij++) {
+                pt_row.push_back(p_row1[ij]);
+                pt_col.push_back(p_col1[ij]);
+            }
         }
-    }
-    std::vector<Vector3d>::iterator it;
-    unsigned int cSize = 1;
-    for(unsigned int i=0;i<pt_row.size();i++)
-    {
-        it = B_pts.begin();
-        B_pts.insert((it+pt_col[i]+cSize),pts[pt_row[i]]);
-        cSize = cSize + 1;
+        std::vector<Vector3d>::iterator it;
+        unsigned int cSize = 1;
+        for (unsigned int i = 0; i < pt_row.size(); i++) {
+            it = B_pts.begin();
+            B_pts.insert((it + pt_col[i] + cSize), pts[pt_row[i]]);
+            cSize = cSize + 1;
 //        std::cout<<"Point added at "<<i<<": "<<pts[pt_row[i]]<<std::endl;
+        }
+        MatrixXd temp_supPolyg = MatrixXd::Zero(B_pts.size(), 3);
+        for (unsigned int j = 0; j < B_pts.size(); j++) {
+            temp_supPolyg.row(j) = B_pts[j];
+        }
+        /*std::cout<<"Support polygon before projection: "<<std::endl;
+        std::cout<<temp_supPolyg<<std::endl;
+        MatrixXd temp_proj_supPolyg;
+        Proj_SupPolyg(temp_supPolyg,temp_proj_supPolyg);*/
+        rob_supPolyg = MatrixXd::Zero(temp_supPolyg.rows(), 3);
+        rob_supPolyg = temp_supPolyg;
+        /*std::cout<<"Support polygon after projection: "<<std::endl;
+        std::cout<<rob_supPolyg<<std::endl;*/
     }
-    MatrixXd temp_supPolyg = MatrixXd::Zero(B_pts.size(),3);
-    for(unsigned int j=0;j<B_pts.size();j++)
+    else
     {
-        temp_supPolyg.row(j) = B_pts[j];
+        rob_supPolyg = tot_conPts;
     }
-    /*std::cout<<"Support polygon before projection: "<<std::endl;
-    std::cout<<temp_supPolyg<<std::endl;
-    MatrixXd temp_proj_supPolyg;
-    Proj_SupPolyg(temp_supPolyg,temp_proj_supPolyg);*/
-    rob_supPolyg = MatrixXd::Zero(temp_supPolyg.rows(),3);
-    rob_supPolyg = temp_supPolyg;
-    /*std::cout<<"Support polygon after projection: "<<std::endl;
-    std::cout<<rob_supPolyg<<std::endl;*/
 }
