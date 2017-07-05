@@ -329,7 +329,6 @@ void fall_detection_mod::print_Vec2(const char *filename, const std::vector<unsi
     for(unsigned int i=0;i<vec2.size();i++)
     {
         outfile << vec2[i]<<"\n";
-
     }
 }
 
@@ -2576,7 +2575,7 @@ void fall_detection_mod::Publish_data()
         std::cout<<"Simulation paused (fall detection) !!!"<<std::endl;
         Dcfall_server();
         fdetect_time = secs;
-        pause_Sim.call(srv);
+        //pause_Sim.call(srv);
         std::cout<<"Fall prediction time: "<<fpred_time<<std::endl;
         std::cout<<"Fall detection time: "<<fdetect_time<<std::endl;
         double impulse = 0.0;
