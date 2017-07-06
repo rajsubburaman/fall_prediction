@@ -2196,7 +2196,7 @@ void fall_detection_mod::Retract_force()
     {
         if((fallData.PushForce[0]>=Pforce)||(force_mag>0.0))
         {
-            ros::Duration(0.002).sleep();
+            ros::Duration(0.05).sleep();
             msg.data = -Pforce;
             pub2.publish(msg);
             retract_ram = 1;

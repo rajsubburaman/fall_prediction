@@ -369,8 +369,8 @@ std::vector<unsigned int> Robot_Model::Extract_indices(const VectorXd &Ang_vec, 
     Matrix<bool,Dynamic,1> result;
     std::vector<unsigned int>indices;
     std::ptrdiff_t k=0;
-    std::cout<<"Enters the extract indices"<<std::endl;
-    std::cout<<"Ang_vec: "<<Ang_vec.size()<<std::endl;
+    //std::cout<<"Enters the extract indices"<<std::endl;
+    //std::cout<<"Ang_vec: "<<Ang_vec.size()<<std::endl;
 
     if(Ang_vec.size()>0)
     {
@@ -389,7 +389,7 @@ std::vector<unsigned int> Robot_Model::Extract_indices(const VectorXd &Ang_vec, 
 
     double res2=1;
 
-    std::cout<<"result: "<<result.size()<<std::endl;
+    //std::cout<<"result: "<<result.size()<<std::endl;
     while(res2==1)
     {
         res2 = (result.array()).maxCoeff(&k);
@@ -401,7 +401,7 @@ std::vector<unsigned int> Robot_Model::Extract_indices(const VectorXd &Ang_vec, 
 
     }
     }
-    std::cout<<"Exits return indices !!"<<std::endl;
+    //std::cout<<"Exits return indices !!"<<std::endl;
     return(indices);
 }
 
@@ -933,7 +933,7 @@ void Robot_Model::Get_SupPolygon2(const MatrixXd &lft_conPts, const MatrixXd &rf
             tot_conPts.topRows(lft_conPts.rows()) = lft_conPts;
         if (rft_conPts.rows() >= 1)
             tot_conPts.bottomRows(rft_conPts.rows()) = rft_conPts;
-        std::cout<<"Initialization issue: "<<std::endl;
+        //std::cout<<"Initialization issue: "<<std::endl;
     if(tot_conPts.rows()>2)
     {
         double xmax, xmin, ymax, ymin;
@@ -965,9 +965,9 @@ void Robot_Model::Get_SupPolygon2(const MatrixXd &lft_conPts, const MatrixXd &rf
             B_pts.push_back(tot_conPts.row(bInd_f[j]));
         }
         B_pts.push_back(P_orig);
-        std::cout<<"B_pts size: "<<B_pts.size()<<std::endl;
+        //std::cout<<"B_pts size: "<<B_pts.size()<<std::endl;
         MatrixXd NoPlanes = MatrixXd::Zero(bInd_f.size(), 6);
-        std::cout<<"Problem here !!! "<<std::endl;
+        //std::cout<<"Problem here !!! "<<std::endl;
         for (unsigned int k = 0; k < bInd_f.size(); k++) {
             MatrixXd tempMat = MatrixXd::Zero(1, 3);
             tempMat.row(0) = B_pts[k];
@@ -980,7 +980,7 @@ void Robot_Model::Get_SupPolygon2(const MatrixXd &lft_conPts, const MatrixXd &rf
         for (unsigned int ii = 0; ii < bInd_f.size(); ii++) {
             temp2(ii) = bInd_f[ii];
         }
-        std::cout<<"Problem here !!! "<<std::endl;
+        //std::cout<<"Problem here !!! "<<std::endl;
         for (unsigned int l = 0; l < npts; l++) {
             temp1 = Extract_indices2(temp2, l, " ");
             if (temp1.size() == 0)
@@ -1002,7 +1002,7 @@ void Robot_Model::Get_SupPolygon2(const MatrixXd &lft_conPts, const MatrixXd &rf
                 Proj_pt.block(jj, ii * 3, 1, 3) = temp_p1;
             }
         }
-        std::cout<<"Problem here !!! "<<std::endl;
+        //std::cout<<"Problem here !!! "<<std::endl;
         std::vector<unsigned int> pt_row, pt_col, p_row1, p_col1;
 
         VectorXi sInd;
@@ -1011,7 +1011,7 @@ void Robot_Model::Get_SupPolygon2(const MatrixXd &lft_conPts, const MatrixXd &rf
         for (unsigned int ii = 0; ii < NoPlanes.rows(); ii++)
         {
             temp1 = Extract_indices(dist_pts.col(ii), tol, "geq");
-            std::cout<<"temp1 size: "<<temp1.size()<<std::endl;
+            //std::cout<<"temp1 size: "<<temp1.size()<<std::endl;
             sInd = VectorXi::Zero(temp1.size());
             p_row1.clear();
             p_col1.clear();
@@ -1019,7 +1019,7 @@ void Robot_Model::Get_SupPolygon2(const MatrixXd &lft_conPts, const MatrixXd &rf
             {
                 sInd(jj) = temp1[jj];
             }
-            std::cout<<"Problem here !!! "<<std::endl;
+            //std::cout<<"Problem here !!! "<<std::endl;
             if (sInd.size() > 0)
             {
                 cval = dist_pts.col(ii).maxCoeff(&cInd);
@@ -1050,13 +1050,13 @@ void Robot_Model::Get_SupPolygon2(const MatrixXd &lft_conPts, const MatrixXd &rf
                     }
                 }
             }
-            std::cout<<"Problem here !!! "<<std::endl;
+            //std::cout<<"Problem here !!! "<<std::endl;
             for (unsigned int ij = 0; ij < p_row1.size(); ij++) {
                 pt_row.push_back(p_row1[ij]);
                 pt_col.push_back(p_col1[ij]);
             }
         }
-        std::cout<<"Problem here !!! "<<std::endl;
+        //std::cout<<"Problem here !!! "<<std::endl;
         std::vector<Vector3d>::iterator it;
         unsigned int cSize = 1;
         for (unsigned int i = 0; i < pt_row.size(); i++) {
