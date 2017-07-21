@@ -1720,8 +1720,14 @@ void fall_detection_mod::Extract_data()
         double rob_mass;
         robCOM.setZero(3);
 
-        BPdata = sen_baseSt.pose[1];
-        BOdata = sen_baseSt.twist[1];
+        for(unsigned int i=0;i<sen_baseSt.pose.size();i++)
+        {
+            if(sen_baseSt.name[i]=="bigman")
+            {
+                BPdata = sen_baseSt.pose[i];
+                BOdata = sen_baseSt.twist[i];
+            }
+        }
 
         Vector4d _Quat(0.0,0.0,0.0,0.0); Vector3d _Eul(0.0,0.0,0.0);
 
