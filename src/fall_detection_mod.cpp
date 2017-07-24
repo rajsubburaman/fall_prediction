@@ -173,7 +173,7 @@ void fall_detection_mod::init_Subs()
     sub5 = n.subscribe("bigman/sensor/ft_sensor/RAnkle", 1, &fall_detection_mod::R_FT_Callback, this);
     sub6 = n.subscribe("bigman/sensor/bumper/LFoot_bumper", 1, &fall_detection_mod::L_PR_Callback, this);
     sub7 = n.subscribe("bigman/sensor/bumper/RFoot_bumper", 1, &fall_detection_mod::R_PR_Callback, this);
-    //sub8 = n.subscribe("gazebo/link_states",1, &fall_detection_mod::lnState_Callback, this);
+    sub8 = n.subscribe("xyz_translator/joint_states",1, &fall_detection_mod::Trans_Platform_Callback, this);
     sub8 = n.subscribe("pushstruct/sensor/bumper/Link2_bumper", 1, &fall_detection_mod::PF_callback, this);
     sub9 = n.subscribe("multisense/camera/left/image_raw", 1, &fall_detection_mod::LeftCam_Callback, this);
     //sub10 = n.subscribe("support_polygon", 1, &fall_detection_mod::SupPolyg_callback, this);
@@ -1562,6 +1562,11 @@ void fall_detection_mod::R_PR_Callback(const gazebo_msgs::ContactsState &msg_RPR
 {
     //std::cout<<"------------------------------------ Reading RPR data ----------------------------"<<std::endl;
     sen_RCon = msg_RPR;
+}
+
+void fall_detection_mod::Trans_Platform_Callback(const sensor_msgs::JointState &msg_APjnt)
+{
+    sen_Pjnt = msg_APjnt;
 }
 
 // Gets the pushing contact sensor data from the simulator

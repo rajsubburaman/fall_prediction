@@ -83,6 +83,7 @@ private:
 
     // Sensor msgs
     sensor_msgs::JointState sen_jnt;
+    sensor_msgs::JointState sen_Pjnt;
     gazebo_msgs::LinkStates sen_lnkSt;
     gazebo_msgs::ModelStates sen_baseSt;
     sensor_msgs::Imu sen_IMU;
@@ -357,6 +358,7 @@ public:
       void R_FT_Callback(const geometry_msgs::WrenchStamped &msg_RFT);
       void L_PR_Callback(const gazebo_msgs::ContactsState &msg_LPR);
       void R_PR_Callback(const gazebo_msgs::ContactsState &msg_RPR);
+      void Trans_Platform_Callback(const sensor_msgs::JointState &msg_APjnt);
 
       bool Push(fall_detection::PushStructCmd::Request &req,
                 fall_detection::PushStructCmd::Response &resp);
