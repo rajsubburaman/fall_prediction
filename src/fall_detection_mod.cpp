@@ -143,6 +143,7 @@ void fall_detection_mod::init_Param()
     {
         rob_chain[i] = temp_chain[i];
     }
+    r_dt = 0.0;p_dt = 0.0; y_dt = 0.0;
 }
 
 // ROS Subscribers initialization
@@ -155,7 +156,7 @@ void fall_detection_mod::init_Subs()
     sub5 = n.subscribe("bigman/sensor/ft_sensor/RAnkle", 1, &fall_detection_mod::R_FT_Callback, this);
     sub6 = n.subscribe("bigman/sensor/bumper/LFoot_bumper", 1, &fall_detection_mod::L_PR_Callback, this);
     sub7 = n.subscribe("bigman/sensor/bumper/RFoot_bumper", 1, &fall_detection_mod::R_PR_Callback, this);
-    //sub8 = n.subscribe("gazebo/link_states",1, &fall_detection_mod::lnState_Callback, this);
+    sub10 = n.subscribe("xyz_translator/joint_states",1, &fall_detection_mod::trans_platform_Callback, this);
     sub8 = n.subscribe("pushstruct/sensor/bumper/Link2_bumper", 1, &fall_detection_mod::PF_callback, this);
     sub9 = n.subscribe("multisense/camera/left/image_raw", 1, &fall_detection_mod::LeftCam_Callback, this);
     //sub10 = n.subscribe("support_polygon", 1, &fall_detection_mod::SupPolyg_callback, this);
@@ -862,6 +863,16 @@ double fall_detection_mod::normIndiv_ind(const VectorXd &pos_ind, const VectorXd
     return(norm_ind);
 }
 
+double fall_detection_mod::signVal(double &val)
+{
+    if(val>0)
+        return (1.0);
+    else if(val<0)
+        return (-1.0);
+    else
+        return(0.0);
+}
+
 // Filtering raw data using hampel and median filter (sliding window technique) --> Input is a vector of Vector3d
 void fall_detection_mod::filter_dataM(const std::vector<Vector3d> &_sen_data, const double &_h_w,
                                       const double &_m_w, MatrixXd &fdat_mat)
@@ -1544,6 +1555,11 @@ void fall_detection_mod::R_PR_Callback(const gazebo_msgs::ContactsState &msg_RPR
     sen_RCon = msg_RPR;
 }
 
+void fall_detection_mod::trans_platform_Callback(const sensor_msgs::JointState &msg_APjnt)
+{
+    sen_Pjnt = msg_APjnt;
+}
+
 // Gets the pushing contact sensor data from the simulator
 void fall_detection_mod::PF_callback(const gazebo_msgs::ContactsState &msg_PF)
 {
@@ -1686,6 +1702,17 @@ void fall_detection_mod::Extract_data()
 
     UpdateSim_timestep();
     fallData.dt = dt;
+    if(sen_Pjnt.position.size()>1)
+    {
+        std::cout<<"Enters to read the translating platform data !!!"<<std::endl;
+        for(unsigned int i=0; i<3;i++)
+        {
+            trans_jPos(i) = sen_Pjnt.position[i];
+            trans_jVel(i) = sen_Pjnt.velocity[i];
+        }
+    }
+    std::cout<<"Translation jnt: "<<trans_jPos.transpose()<<std::endl;
+    std::cout<<"Translation vel: "<<trans_jVel.transpose()<<std::endl;
     if(sen_jnt.position.size()>1)
     {
         for(unsigned int i=0; i<Jnt_size; i++)
@@ -1737,8 +1764,12 @@ void fall_detection_mod::Extract_data()
         std::cout<<"roll pitch yaw: "<<r<<" "<<p<<" "<<y<<std::endl;
 
         // Base linear and angular velocity
-        Qd_sense[0] = BOdata.linear.x; Qd_sense[1] = BOdata.linear.y; Qd_sense[2] = BOdata.linear.z;
-        Qd_sense[3] = BOdata.angular.x; Qd_sense[4] = BOdata.angular.y; Qd_sense[5] = BOdata.angular.z;
+
+        Qd_sense[3] = (r-r_dt)/dt; Qd_sense[4] = (p-p_dt)/dt; Qd_sense[5] = (y-y_dt)/dt;
+
+        Qd_sense[0] = 1.15*sin(Qd_sense[4]); Qd_sense[1] = -1.15*sin(Qd_sense[3]); Qd_sense[2] = BOdata.linear.z;
+        //std::cout<<"angular velocity: "<<Qd_sense[3]<<" "<<Qd_sense[4]<<" "<<Qd_sense[5]<<std::endl;
+        r_dt = r; p_dt = p; y_dt = y;
         //std::cout<<"Q values: "<<Q_sense.transpose()<<std::endl;
         //std::cout<<"Qd values: "<<Qd_sense.transpose()<<std::endl;
 
@@ -1765,7 +1796,7 @@ void fall_detection_mod::Extract_data()
             motion_vec(vec_angle);
         }*/
 
-        add_noise(robCOM,noise_mean,noise_std_dev);
+        //add_noise(robCOM,noise_mean,noise_std_dev);
         std::cout<<"Robot COM (after adding noise): "<<robCOM.transpose()<<std::endl;
 
         det_montime();
@@ -1905,12 +1936,12 @@ void fall_detection_mod::Extract_data()
     if( rob_unfiltData.ufilt_lft_Force.size()<monitor_bwidth)
     {
         temp_force = L_FT_sense.segment(0,3);
-        add_noise(temp_force,noise_mean,20.0);
+        add_noise(temp_force,noise_mean,90.0);
         L_FT_sense.head(3) = temp_force;
         rob_unfiltData.ufilt_lft_Force.push_back(L_FT_sense.segment(0,3));
 
         temp_force = R_FT_sense.segment(0,3);
-        add_noise(temp_force,noise_mean,20.0);
+        add_noise(temp_force,noise_mean,90.0);
         R_FT_sense.head(3) = temp_force;
         rob_unfiltData.ufilt_rft_Force.push_back(R_FT_sense.segment(0,3));
     }
@@ -1918,13 +1949,13 @@ void fall_detection_mod::Extract_data()
     {
         rob_unfiltData.ufilt_lft_Force.erase(rob_unfiltData.ufilt_lft_Force.begin());
         temp_force = L_FT_sense.segment(0,3);
-        add_noise(temp_force,noise_mean,20.0);
+        add_noise(temp_force,noise_mean,90.0);
         L_FT_sense.head(3) = temp_force;
         rob_unfiltData.ufilt_lft_Force.push_back(L_FT_sense.segment(0,3));
 
         rob_unfiltData.ufilt_rft_Force.erase(rob_unfiltData.ufilt_rft_Force.begin());
         temp_force = R_FT_sense.segment(0,3);
-        add_noise(temp_force,noise_mean,20.0);
+        add_noise(temp_force,noise_mean,90.0);
         R_FT_sense.head(3) = temp_force;
         rob_unfiltData.ufilt_rft_Force.push_back(R_FT_sense.segment(0,3));
     }
@@ -2139,7 +2170,7 @@ void fall_detection_mod::Extract_data()
     if(rob_SupPolygon.rows()>2)
     {
         temp_area = robot1->polyArea(rob_SupPolygon);
-        add_noiseD(temp_area,noise_mean,0.00768);
+        add_noiseD(temp_area,noise_mean,0.0209);
         fallData.rob_conArea.push_back(temp_area);
     }
     else
@@ -2155,7 +2186,7 @@ void fall_detection_mod::Extract_data()
         if(rob_SupPolygon.rows()>2)
         {
             temp_area = robot1->polyArea(rob_SupPolygon);
-            add_noiseD(temp_area,noise_mean,0.00768);
+            add_noiseD(temp_area,noise_mean,0.0209);
             rob_ftArea.push_back(temp_area);
         }
 
@@ -2175,7 +2206,7 @@ void fall_detection_mod::Extract_data()
         {
             rob_ftArea.erase(rob_ftArea.begin());
             temp_area = robot1->polyArea(rob_SupPolygon);
-            add_noiseD(temp_area,noise_mean,0.00768);
+            add_noiseD(temp_area,noise_mean,0.0209);
             rob_ftArea.push_back(temp_area);
         }
         else
@@ -2736,7 +2767,7 @@ void fall_detection_mod::Publish_data()
             std::cout<<"Total impulse applied: "<<impulse<<std::endl;
             impulse = 0.0;
         }*/
-        print_falldata("/home/rajesh/catkin_ws/devel/lib/fall_detection/Fall_PredDet_25062017_MVT_VIS_Noise.txt");
+        print_falldata("/home/rajesh/catkin_ws/devel/lib/fall_detection/Fall_PredDet_24072017_MVT_VIS_Noise.txt");
         std::cout<<"Enters the fall detection module"<<std::endl;
     }
 

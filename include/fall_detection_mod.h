@@ -79,6 +79,7 @@ private:
 
     // Sensor msgs
     sensor_msgs::JointState sen_jnt;
+    sensor_msgs::JointState sen_Pjnt;
     gazebo_msgs::LinkStates sen_lnkSt;
     gazebo_msgs::ModelStates sen_baseSt;
     sensor_msgs::Imu sen_IMU;
@@ -96,7 +97,7 @@ private:
     VectorXd Q, Qd, Qdd, Rob_Orient;
     VectorXd Q_sense, Qd_sense, IMU_sense, R_FT_sense, L_FT_sense, R_PR_sense, L_PR_sense;
     Vector3d robCOM, robCOM_dt, CoG_vel, CoG_vel_dt, CoG_Acc, rob_ZMP, set_Vel;
-    Vector3d Lf_conPos_Uthres, Lf_conPos_Lthres, Rf_conPos_Uthres, Rf_conPos_Lthres, Pf_mag, Capture_point;
+    Vector3d Lf_conPos_Uthres, Lf_conPos_Lthres, Rf_conPos_Uthres, Rf_conPos_Lthres, Pf_mag, Capture_point, trans_jPos, trans_jVel;
     Vector2d dist_Vel,velLimit, Mtime_Limit;
     MatrixXd lft_SupPolygon, rft_SupPolygon, rob_SupPolygon;    
     MatrixXd norm_mat, thres_mat;
@@ -132,6 +133,7 @@ private:
     double tol, con_ratio,con_datSize, indThres;
     double ros_time, fpred_time, fdetect_time,dist_det, velC_size;
     double noise_mean, noise_std_dev;
+    double r_dt,p_dt,y_dt;
     unsigned int monitor_bwidth, retract_ram;
     unsigned int dataCount, threshold_set, dist_dir,vel_dcount;
     unsigned int Rft_force_mon, Lft_force_mon, ext_Lft_con, ext_Rft_con, Mcon;
@@ -301,6 +303,8 @@ public:
       double normIndiv_ind(const VectorXd &pos_ind,
                            const VectorXd &neg_ind);
 
+      double signVal(double &val);
+
       void filter_dataM(const std::vector<Vector3d> &_sen_data,
                         const double &_h_w,
                         const double &_m_w,
@@ -358,6 +362,7 @@ public:
       void R_FT_Callback(const geometry_msgs::WrenchStamped &msg_RFT);
       void L_PR_Callback(const gazebo_msgs::ContactsState &msg_LPR);
       void R_PR_Callback(const gazebo_msgs::ContactsState &msg_RPR);
+      void trans_platform_Callback(const sensor_msgs::JointState &msg_APjnt);
 
       bool Push(fall_detection::PushStructCmd::Request &req,
                 fall_detection::PushStructCmd::Response &resp);
