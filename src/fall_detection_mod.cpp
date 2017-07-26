@@ -17,7 +17,7 @@ fall_detection_mod::fall_detection_mod(Model model0)
 
 fall_detection_mod::~fall_detection_mod()
 {
-    cv::destroyWindow(OPENCV_WINDOW);
+    //cv::destroyWindow(OPENCV_WINDOW);
 }
 
 void fall_detection_mod::get_iniParam(const char *filename)
@@ -123,6 +123,7 @@ void fall_detection_mod::init_Param()
     con_wt = ini_vec[5];
     vis_wt = ini_vec[6];
 
+    op_flow = 0.0;
     threshold_set = 0;
     dist_dir = 0;
     Pangle = 0.0;
@@ -137,7 +138,7 @@ void fall_detection_mod::init_Param()
 
     thres_mat = MatrixXd::Zero(30,4);
     footThres = MatrixXd::Zero(8,2);
-    cv::namedWindow(OPENCV_WINDOW,WINDOW_NORMAL);
+    //cv::namedWindow(OPENCV_WINDOW,WINDOW_NORMAL);
     MAX_COUNT = 50;
     pixel_size = 0.264;
     needToInit = true;
@@ -173,9 +174,10 @@ void fall_detection_mod::init_Subs()
     sub5 = n.subscribe("bigman/sensor/ft_sensor/RAnkle", 1, &fall_detection_mod::R_FT_Callback, this);
     sub6 = n.subscribe("bigman/sensor/bumper/LFoot_bumper", 1, &fall_detection_mod::L_PR_Callback, this);
     sub7 = n.subscribe("bigman/sensor/bumper/RFoot_bumper", 1, &fall_detection_mod::R_PR_Callback, this);
-    sub8 = n.subscribe("xyz_translator/joint_states",1, &fall_detection_mod::Trans_Platform_Callback, this);
+    //sub8 = n.subscribe("xyz_translator/joint_states",1, &fall_detection_mod::Trans_Platform_Callback, this);
     sub8 = n.subscribe("pushstruct/sensor/bumper/Link2_bumper", 1, &fall_detection_mod::PF_callback, this);
-    sub9 = n.subscribe("multisense/camera/left/image_raw", 1, &fall_detection_mod::LeftCam_Callback, this);
+    //sub9 = n.subscribe("multisense/camera/left/image_raw", 1, &fall_detection_mod::LeftCam_Callback, this);
+    sub9 = n.subscribe("bigman/opt_flow", 1, &fall_detection_mod::visionNode_Callback, this);
     //sub10 = n.subscribe("support_polygon", 1, &fall_detection_mod::SupPolyg_callback, this);
 }
 
@@ -1598,77 +1600,92 @@ void fall_detection_mod::LeftCam_Callback(const sensor_msgs::ImageConstPtr &msg_
     cvtColor(opt_image, gray, COLOR_BGR2GRAY);
 }
 
+void fall_detection_mod::visionNode_Callback(const std_msgs::Float64 &msg_flow)
+{
+    op_flow = msg_flow.data;
+
+}
 void fall_detection_mod::OptFlow_image()
 {
     std::cout<<"Enters OptFlow image !!!"<<std::endl;
-    TermCriteria termcrit(TermCriteria::COUNT|TermCriteria::EPS,20,0.03);
-    Size subPixWinSize(10,10), winSize(31,31);
-
-    MatrixXf fPts;
-    VectorXf pvel_mag;
-    std::cout<<"Opt image size: "<<opt_image.rows<<"x"<<opt_image.cols<<std::endl;
-    if((opt_image.rows>0)&&(opt_image.cols>0))
+    if(!opt_image.empty())
     {
-        if( needToInit )
-        {
-            // automatic initialization
-            std::cout<<"Before extraction !!!"<<std::endl;
-            goodFeaturesToTrack(gray, points[1], MAX_COUNT, 0.01, 10, Mat(), 3, 0, 0.04);
-            std::cout<<"After extraction !"<<std::endl;
-            cornerSubPix(gray, points[1], subPixWinSize, Size(-1,-1), termcrit);
-            std::cout<<"No. of features: "<<points[1].size()<<std::endl;
+        TermCriteria termcrit(TermCriteria::COUNT | TermCriteria::EPS, 20, 0.03);
+        Size subPixWinSize(10, 10), winSize(31, 31);
+
+        MatrixXf fPts;
+        VectorXf pvel_mag;
+        std::cout << "Opt image size: " << opt_image.rows << "x" << opt_image.cols << std::endl;
+        if ((opt_image.rows > 0) && (opt_image.cols > 0)) {
+            if (needToInit) {
+                // automatic initialization
+                std::cout << "Before extraction !!!" << std::endl;
+                goodFeaturesToTrack(gray, points[1], MAX_COUNT, 0.01, 10, Mat(), 3, 0, 0.04);
+                std::cout << "After extraction !" << std::endl;
+                cornerSubPix(gray, points[1], subPixWinSize, Size(-1, -1), termcrit);
+                std::cout << "No. of features: " << points[1].size() << std::endl;
+            } else if (!points[0].empty()) {
+                std::cout << "Feature point tracking" << std::endl;
+                std::vector<uchar> status;
+                std::vector<float> err;
+                if (prevGray.empty())
+                    gray.copyTo(prevGray);
+
+                calcOpticalFlowPyrLK(prevGray, gray, points[0], points[1], status, err, winSize,
+                                     3, termcrit, 0, 0.001);
+                std::cout << "Exits optical flow routine" << std::endl;
+                size_t i, k;
+                fPts = MatrixXf::Zero(points[1].size(), 2);
+                pvel_mag = VectorXf::Zero(points[1].size());
+
+                Point2f im_temp1;
+                std::cout << "Sim time step: " << dt << std::endl;
+                for (i = k = 0; i < points[1].size(); i++) {
+                    if (!status[i])
+                        continue;
+
+                    im_temp1 = (points[1][i] - points[0][i]) * 0.264;
+                    fPts(i, 0) = im_temp1.x / dt;
+                    fPts(i, 1) = im_temp1.y / dt;
+                    pvel_mag(i) = sqrt((pow(fPts(i, 0), 2.0)) + (pow(fPts(i, 1), 2.0)));
+                    points[1][k++] = points[1][i];
+                    circle(opt_image, points[1][i], 3, Scalar(0, 255, 0), -1, 8);
+
+                }
+                points[1].resize(k);
+                fallData.OptF_max.clear();
+                fallData.OptF_max.push_back(pvel_mag.maxCoeff());
+
+                if (rob_unfiltData.ufilt_opt_flow.size() < monitor_bwidth) {
+                    rob_unfiltData.ufilt_opt_flow.push_back(pvel_mag.maxCoeff());
+                } else {
+                    rob_unfiltData.ufilt_opt_flow.erase(rob_unfiltData.ufilt_opt_flow.begin());
+                    rob_unfiltData.ufilt_opt_flow.push_back(pvel_mag.maxCoeff());
+                }
+                std::cout << "Exits Feature point tracking !!!" << std::endl;
+            }
+
+            needToInit = false;
+            cv::imshow("Optical Flow", opt_image);
+            cv::waitKey(5);
+
+            std::swap(points[1], points[0]);
+            cv::swap(prevGray, gray);
         }
-        else if( !points[0].empty() )
-        {
-            std::cout<<"Feature point tracking"<<std::endl;
-            std::vector<uchar> status;
-            std::vector<float> err;
-            if(prevGray.empty())
-                gray.copyTo(prevGray);
+    }
+    else
+    {
+        std::cout<<"Optical flow data received from vision node !!!"<<std::endl;
+        std::cout<<op_flow<<std::endl;
+        fallData.OptF_max.clear();
+        fallData.OptF_max.push_back(op_flow);
 
-            calcOpticalFlowPyrLK(prevGray, gray, points[0], points[1], status, err, winSize,
-                    3, termcrit, 0, 0.001);
-            std::cout<<"Exits optical flow routine"<<std::endl;
-            size_t i, k;
-            fPts = MatrixXf::Zero(points[1].size(),2);
-            pvel_mag = VectorXf::Zero(points[1].size());
-
-            Point2f im_temp1;
-            std::cout<<"Sim time step: "<<dt<<std::endl;
-            for( i = k = 0; i < points[1].size(); i++ )
-            {
-                if( !status[i] )
-                    continue;
-
-                im_temp1 = (points[1][i] - points[0][i])*0.264;
-                fPts(i,0) =im_temp1.x/dt; fPts(i,1) =im_temp1.y/dt;
-                pvel_mag(i) = sqrt((pow(fPts(i,0),2.0))+(pow(fPts(i,1),2.0)));
-                points[1][k++] = points[1][i];
-                circle( opt_image, points[1][i], 3, Scalar(0,255,0), -1, 8);
-
-            }
-            points[1].resize(k);
-            fallData.OptF_max.clear();
-            fallData.OptF_max.push_back(pvel_mag.maxCoeff());
-
-            if(rob_unfiltData.ufilt_opt_flow.size()<monitor_bwidth)
-            {
-                rob_unfiltData.ufilt_opt_flow.push_back(pvel_mag.maxCoeff());
-            }
-            else
-            {
-                rob_unfiltData.ufilt_opt_flow.erase(rob_unfiltData.ufilt_opt_flow.begin());
-                rob_unfiltData.ufilt_opt_flow.push_back(pvel_mag.maxCoeff());
-            }
-            std::cout<<"Exits Feature point tracking !!!"<<std::endl;
+        if (rob_unfiltData.ufilt_opt_flow.size() < monitor_bwidth) {
+            rob_unfiltData.ufilt_opt_flow.push_back(op_flow);
+        } else {
+            rob_unfiltData.ufilt_opt_flow.erase(rob_unfiltData.ufilt_opt_flow.begin());
+            rob_unfiltData.ufilt_opt_flow.push_back(op_flow);
         }
-
-        needToInit = false;
-        cv::imshow("Optical Flow",opt_image);
-        cv::waitKey(5);
-
-        std::swap(points[1], points[0]);
-        cv::swap(prevGray, gray);
     }
 }
 

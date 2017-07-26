@@ -155,6 +155,7 @@ private:
     int MAX_COUNT;
     float pixel_size;
     bool needToInit;
+    double op_flow;
 
     struct Contact
     {
@@ -370,6 +371,7 @@ public:
       void SupPolyg_callback(const geometry_msgs::PolygonStamped &msg_SupPolyg);
       void OptFlow_image();
       void LeftCam_Callback(const sensor_msgs::ImageConstPtr &msg_img);
+      void visionNode_Callback(const std_msgs::Float64 &msg_flow);
       void capture_point();
       void cfall_server();
       void Dcfall_server();
