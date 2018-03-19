@@ -92,8 +92,14 @@
   <component name="ChangeListManager">
     <list default="true" id="7841ae94-60b0-4010-8c45-9b39da939555" name="Default" comment="">
       <change type="MODIFICATION" beforePath="$PROJECT_DIR$/.idea/workspace.xml" afterPath="$PROJECT_DIR$/.idea/workspace.xml" />
+      <change type="MODIFICATION" beforePath="$PROJECT_DIR$/include/config/fpred_params.txt" afterPath="$PROJECT_DIR$/include/config/fpred_params.txt" />
       <change type="MODIFICATION" beforePath="$PROJECT_DIR$/include/fall_detection_mod.h" afterPath="$PROJECT_DIR$/include/fall_detection_mod.h" />
+      <change type="MODIFICATION" beforePath="$PROJECT_DIR$/launch/fall_detection.launch" afterPath="$PROJECT_DIR$/launch/fall_detection.launch" />
+      <change type="MODIFICATION" beforePath="$PROJECT_DIR$/scripts/auto_laun.sh" afterPath="$PROJECT_DIR$/scripts/auto_laun.sh" />
+      <change type="MODIFICATION" beforePath="$PROJECT_DIR$/scripts/laun.sh" afterPath="$PROJECT_DIR$/scripts/laun.sh" />
       <change type="MODIFICATION" beforePath="$PROJECT_DIR$/src/fall_detection_mod.cpp" afterPath="$PROJECT_DIR$/src/fall_detection_mod.cpp" />
+      <change type="MODIFICATION" beforePath="$PROJECT_DIR$/src/fall_detection_node.cpp" afterPath="$PROJECT_DIR$/src/fall_detection_node.cpp" />
+      <change type="MODIFICATION" beforePath="$PROJECT_DIR$/src/sen3_noise_param_4v_orig.txt" afterPath="$PROJECT_DIR$/src/sen3_noise_param_4v_orig.txt" />
     </list>
     <ignored path="fall_detection.iws" />
     <ignored path=".idea/workspace.xml" />
@@ -113,11 +119,11 @@
   </component>
   <component name="FileEditorManager">
     <leaf SIDE_TABS_SIZE_LIMIT_KEY="300">
-      <file leaf-file-name="fall_detection_mod.cpp" pinned="false" current-in-tab="true">
+      <file leaf-file-name="fall_detection_mod.cpp" pinned="false" current-in-tab="false">
         <entry file="file://$PROJECT_DIR$/src/fall_detection_mod.cpp">
           <provider selected="true" editor-type-id="text-editor">
-            <state relative-caret-position="1320">
-              <caret line="1674" column="5" selection-start-line="1674" selection-start-column="5" selection-end-line="1674" selection-end-column="5" />
+            <state relative-caret-position="41544">
+              <caret line="2308" column="62" selection-start-line="2308" selection-start-column="62" selection-end-line="2308" selection-end-column="62" />
               <folding />
             </state>
           </provider>
@@ -136,8 +142,8 @@
       <file leaf-file-name="KalmanFilter.cpp" pinned="false" current-in-tab="false">
         <entry file="file://$PROJECT_DIR$/src/KalmanFilter.cpp">
           <provider selected="true" editor-type-id="text-editor">
-            <state relative-caret-position="1980">
-              <caret line="110" column="1" selection-start-line="110" selection-start-column="1" selection-end-line="110" selection-end-column="1" />
+            <state relative-caret-position="2070">
+              <caret line="115" column="21" selection-start-line="115" selection-start-column="21" selection-end-line="115" selection-end-column="21" />
               <folding />
             </state>
           </provider>
@@ -146,8 +152,8 @@
       <file leaf-file-name="fall_detection_node.cpp" pinned="false" current-in-tab="false">
         <entry file="file://$PROJECT_DIR$/src/fall_detection_node.cpp">
           <provider selected="true" editor-type-id="text-editor">
-            <state relative-caret-position="188">
-              <caret line="42" column="3" selection-start-line="42" selection-start-column="3" selection-end-line="42" selection-end-column="3" />
+            <state relative-caret-position="1944">
+              <caret line="108" column="0" selection-start-line="108" selection-start-column="0" selection-end-line="108" selection-end-column="0" />
               <folding>
                 <element signature="e#1627#1647#0" expanded="true" />
               </folding>
@@ -158,8 +164,8 @@
       <file leaf-file-name="fall_detection_mod.h" pinned="false" current-in-tab="false">
         <entry file="file://$PROJECT_DIR$/include/fall_detection_mod.h">
           <provider selected="true" editor-type-id="text-editor">
-            <state relative-caret-position="399">
-              <caret line="157" column="19" selection-start-line="157" selection-start-column="19" selection-end-line="157" selection-end-column="19" />
+            <state relative-caret-position="1440">
+              <caret line="80" column="4" selection-start-line="80" selection-start-column="4" selection-end-line="80" selection-end-column="22" />
               <folding>
                 <element signature="e#61#80#0" expanded="true" />
               </folding>
@@ -167,11 +173,11 @@
           </provider>
         </entry>
       </file>
-      <file leaf-file-name="Robot_Model.cpp" pinned="false" current-in-tab="false">
+      <file leaf-file-name="Robot_Model.cpp" pinned="false" current-in-tab="true">
         <entry file="file://$PROJECT_DIR$/src/Robot_Model.cpp">
           <provider selected="true" editor-type-id="text-editor">
-            <state relative-caret-position="1656">
-              <caret line="92" column="68" selection-start-line="92" selection-start-column="68" selection-end-line="92" selection-end-column="68" />
+            <state relative-caret-position="432">
+              <caret line="554" column="18" selection-start-line="554" selection-start-column="18" selection-end-line="554" selection-end-column="18" />
               <folding />
             </state>
           </provider>
@@ -180,8 +186,8 @@
       <file leaf-file-name="Robot_Model.h" pinned="false" current-in-tab="false">
         <entry file="file://$PROJECT_DIR$/include/Robot_Model.h">
           <provider selected="true" editor-type-id="text-editor">
-            <state relative-caret-position="1746">
-              <caret line="97" column="48" selection-start-line="97" selection-start-column="48" selection-end-line="97" selection-end-column="48" />
+            <state relative-caret-position="1620">
+              <caret line="90" column="25" selection-start-line="90" selection-start-column="25" selection-end-line="90" selection-end-column="25" />
               <folding />
             </state>
           </provider>
@@ -198,10 +204,10 @@
         <option value="$PROJECT_DIR$/msg/fallState.msg" />
         <option value="$PROJECT_DIR$/include/KalmanFilter.h" />
         <option value="$PROJECT_DIR$/include/Robot_Model.h" />
-        <option value="$PROJECT_DIR$/src/fall_detection_node.cpp" />
         <option value="$PROJECT_DIR$/src/KalmanFilter.cpp" />
         <option value="$PROJECT_DIR$/src/Robot_Model.cpp" />
         <option value="$PROJECT_DIR$/include/fall_detection_mod.h" />
+        <option value="$PROJECT_DIR$/src/fall_detection_node.cpp" />
         <option value="$PROJECT_DIR$/src/fall_detection_mod.cpp" />
       </list>
     </option>
@@ -215,9 +221,9 @@
   <component name="OCFindUsagesOptions" text="false" ivars="false" properties="true" derivedClasses="false" />
   <component name="ProjectFrameBounds">
     <option name="x" value="65" />
-    <option name="y" value="24" />
+    <option name="y" value="52" />
     <option name="width" value="1301" />
-    <option name="height" value="744" />
+    <option name="height" value="716" />
   </component>
   <component name="ProjectLevelVcsManager" settingsEditedManually="false">
     <OptionsSetting value="true" id="Add" />
@@ -247,15 +253,11 @@
   </component>
   <component name="PropertiesComponent">
     <property name="WebServerToolWindowFactoryState" value="false" />
-    <property name="last_opened_file_path" value="$PROJECT_DIR$/../vision_bigman_sim/CMakeLists.txt" />
+    <property name="last_opened_file_path" value="$PROJECT_DIR$/../tune_pid" />
     <property name="settings.editor.selected.configurable" value="CMakeSettings" />
     <property name="settings.editor.splitter.proportion" value="0.2" />
   </component>
   <component name="RunManager" selected="Application.fall_detection_node">
-    <configuration default="true" type="CMakeGoogleTestRunConfigurationType" factoryName="Google Test" PASS_PARENT_ENVS_2="true" PROJECT_NAME="fall_detection" TARGET_NAME="_fall_detection_generate_messages_check_deps_fallState" CONFIG_NAME="Debug" TEST_MODE="SUITE_TEST">
-      <envs />
-      <method />
-    </configuration>
     <configuration default="true" type="CMakeRunConfiguration" factoryName="Application" PASS_PARENT_ENVS_2="true" PROJECT_NAME="fall_detection" TARGET_NAME="_fall_detection_generate_messages_check_deps_fallState" CONFIG_NAME="Debug">
       <envs />
       <method />
@@ -263,29 +265,10 @@
     <configuration default="true" type="JavascriptDebugType" factoryName="JavaScript Debug">
       <method />
     </configuration>
-    <configuration default="true" type="PythonConfigurationType" factoryName="Python">
-      <option name="INTERPRETER_OPTIONS" value="" />
-      <option name="PARENT_ENVS" value="true" />
-      <envs>
-        <env name="PYTHONUNBUFFERED" value="1" />
-      </envs>
-      <option name="SDK_HOME" value="" />
-      <option name="WORKING_DIRECTORY" value="" />
-      <option name="IS_MODULE_SDK" value="false" />
-      <option name="ADD_CONTENT_ROOTS" value="true" />
-      <option name="ADD_SOURCE_ROOTS" value="true" />
-      <module name="fall_detection" />
-      <option name="SCRIPT_NAME" value="" />
-      <option name="PARAMETERS" value="" />
-      <option name="SHOW_COMMAND_LINE" value="false" />
-      <method />
-    </configuration>
-    <configuration default="true" type="js.build_tools.gulp" factoryName="Gulp.js">
-      <node-interpreter>project</node-interpreter>
-      <node-options />
-      <gulpfile />
-      <tasks />
-      <arguments />
+    <configuration default="true" type="js.build_tools.npm" factoryName="npm">
+      <command value="run-script" />
+      <scripts />
+      <node-interpreter value="project" />
       <envs />
       <method />
     </configuration>
@@ -838,35 +821,103 @@
       <workItem from="1501075890015" duration="1824000" />
       <workItem from="1501083121099" duration="702000" />
       <workItem from="1501086493189" duration="425000" />
-      <workItem from="1501086969564" duration="3295000" />
+      <workItem from="1501086969564" duration="3898000" />
+      <workItem from="1501136723496" duration="1851000" />
+      <workItem from="1501431257845" duration="2822000" />
+      <workItem from="1501480610257" duration="2387000" />
+      <workItem from="1501580094811" duration="621000" />
+      <workItem from="1501590482180" duration="2454000" />
+      <workItem from="1501654385306" duration="2644000" />
+      <workItem from="1502092661205" duration="1194000" />
+      <workItem from="1502110060892" duration="1195000" />
+      <workItem from="1502174172694" duration="1890000" />
+      <workItem from="1502207849633" duration="1028000" />
+      <workItem from="1502262032903" duration="4823000" />
+      <workItem from="1502349760380" duration="5130000" />
+      <workItem from="1502610703115" duration="1918000" />
+      <workItem from="1503152209620" duration="608000" />
+      <workItem from="1503489209099" duration="1198000" />
+      <workItem from="1503566770370" duration="804000" />
+      <workItem from="1503902798011" duration="4928000" />
+      <workItem from="1503998920516" duration="2986000" />
+      <workItem from="1504080922656" duration="708000" />
+      <workItem from="1504160062580" duration="619000" />
+      <workItem from="1504252731608" duration="3062000" />
+      <workItem from="1504788299661" duration="899000" />
+      <workItem from="1509471813924" duration="1601000" />
+      <workItem from="1509528950083" duration="2791000" />
+      <workItem from="1509615740766" duration="1599000" />
+      <workItem from="1510058824728" duration="1558000" />
+      <workItem from="1510061279282" duration="1771000" />
+      <workItem from="1510123847468" duration="8525000" />
+      <workItem from="1510228354228" duration="3600000" />
+      <workItem from="1510298441491" duration="1370000" />
+      <workItem from="1510306211625" duration="3409000" />
+      <workItem from="1510349276595" duration="689000" />
+      <workItem from="1510558590253" duration="189000" />
+      <workItem from="1510558806143" duration="3906000" />
+      <workItem from="1510582785387" duration="4997000" />
+      <workItem from="1510607225973" duration="708000" />
+      <workItem from="1510610143113" duration="622000" />
+      <workItem from="1510640626179" duration="4353000" />
+      <workItem from="1510645163770" duration="5252000" />
+      <workItem from="1510736748701" duration="609000" />
+      <workItem from="1510866574692" duration="1296000" />
+      <workItem from="1510904775935" duration="4042000" />
+      <workItem from="1510953979035" duration="610000" />
+      <workItem from="1511160585890" duration="7316000" />
+      <workItem from="1511252264782" duration="14520000" />
+      <workItem from="1511333516782" duration="1367000" />
+      <workItem from="1511419912814" duration="1955000" />
+      <workItem from="1511443521027" duration="1817000" />
+      <workItem from="1511506942564" duration="4937000" />
+      <workItem from="1511556176801" duration="613000" />
+      <workItem from="1511674664813" duration="1936000" />
+      <workItem from="1511783862358" duration="2265000" />
+      <workItem from="1511853578589" duration="1380000" />
+      <workItem from="1511903362997" duration="592000" />
+      <workItem from="1512024596918" duration="1828000" />
+      <workItem from="1512074558777" duration="610000" />
+      <workItem from="1512110915335" duration="5343000" />
+      <workItem from="1512253504363" duration="1299000" />
+      <workItem from="1512329002267" duration="1439000" />
+      <workItem from="1512370782846" duration="2136000" />
+      <workItem from="1512456749547" duration="2258000" />
+      <workItem from="1512629420640" duration="5675000" />
+      <workItem from="1512717585364" duration="9327000" />
+      <workItem from="1512890525420" duration="5098000" />
+      <workItem from="1513060505276" duration="4063000" />
+      <workItem from="1513152537913" duration="2366000" />
+      <workItem from="1513235439014" duration="1505000" />
+      <workItem from="1513285040873" duration="628000" />
     </task>
     <servers />
   </component>
   <component name="TimeTrackingManager">
-    <option name="totallyTimeSpent" value="382611000" />
+    <option name="totallyTimeSpent" value="564753000" />
   </component>
   <component name="ToolWindowManager">
-    <frame x="65" y="24" width="1301" height="744" extended-state="6" />
+    <frame x="65" y="52" width="1301" height="716" extended-state="0" />
     <editor active="true" />
     <layout>
       <window_info id="Project" active="false" anchor="left" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.24596465" sideWeight="0.5" order="0" side_tool="false" content_ui="combo" />
       <window_info id="TODO" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.33" sideWeight="0.5" order="6" side_tool="false" content_ui="tabs" />
-      <window_info id="Messages" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="true" show_stripe_button="true" weight="0.20029895" sideWeight="0.48790008" order="7" side_tool="false" content_ui="tabs" />
-      <window_info id="CMake" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.17040358" sideWeight="0.4865488" order="7" side_tool="false" content_ui="tabs" />
-      <window_info id="Event Log" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.17189835" sideWeight="0.5134512" order="7" side_tool="true" content_ui="tabs" />
+      <window_info id="CMake" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="true" show_stripe_button="true" weight="0.17784712" sideWeight="0.4803997" order="7" side_tool="false" content_ui="tabs" />
+      <window_info id="Event Log" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.17040358" sideWeight="0.51960033" order="7" side_tool="true" content_ui="tabs" />
       <window_info id="Version Control" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.33" sideWeight="0.5" order="7" side_tool="false" content_ui="tabs" />
       <window_info id="Structure" active="false" anchor="left" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.25" sideWeight="0.5" order="1" side_tool="false" content_ui="tabs" />
       <window_info id="Terminal" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.33" sideWeight="0.5" order="7" side_tool="false" content_ui="tabs" />
       <window_info id="Favorites" active="false" anchor="left" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.33" sideWeight="0.5" order="2" side_tool="true" content_ui="tabs" />
       <window_info id="Cvs" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.25" sideWeight="0.5" order="4" side_tool="false" content_ui="tabs" />
+      <window_info id="Messages" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.19968799" sideWeight="0.48790008" order="7" side_tool="false" content_ui="tabs" />
       <window_info id="Message" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.33" sideWeight="0.5" order="0" side_tool="false" content_ui="tabs" />
       <window_info id="Commander" active="false" anchor="right" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.4" sideWeight="0.5" order="0" side_tool="false" content_ui="tabs" />
       <window_info id="Inspection" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.4" sideWeight="0.5" order="5" side_tool="false" content_ui="tabs" />
       <window_info id="Run" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.33" sideWeight="0.5" order="2" side_tool="false" content_ui="tabs" />
       <window_info id="Hierarchy" active="false" anchor="right" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.25" sideWeight="0.5" order="2" side_tool="false" content_ui="combo" />
-      <window_info id="Find" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="true" show_stripe_button="true" weight="0.34080717" sideWeight="0.5" order="1" side_tool="false" content_ui="tabs" />
+      <window_info id="Find" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="true" show_stripe_button="true" weight="0.2527301" sideWeight="0.5" order="1" side_tool="false" content_ui="tabs" />
       <window_info id="Ant Build" active="false" anchor="right" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.25" sideWeight="0.5" order="1" side_tool="false" content_ui="tabs" />
-      <window_info id="Debug" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="true" show_stripe_button="true" weight="0.28400597" sideWeight="0.5" order="3" side_tool="false" content_ui="tabs" />
+      <window_info id="Debug" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.28393134" sideWeight="0.5" order="3" side_tool="false" content_ui="tabs" />
     </layout>
   </component>
   <component name="Vcs.Log.UiProperties">
@@ -882,10 +933,17 @@
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>
+      <breakpoints>
+        <line-breakpoint enabled="true" type="com.jetbrains.cidr.execution.debugger.OCBreakpointType">
+          <url>file://$PROJECT_DIR$/src/fall_detection_mod.cpp</url>
+          <line>1568</line>
+          <option name="timeStamp" value="14" />
+        </line-breakpoint>
+      </breakpoints>
       <breakpoints-dialog>
         <breakpoints-dialog />
       </breakpoints-dialog>
-      <option name="time" value="14" />
+      <option name="time" value="16" />
     </breakpoint-manager>
     <watches-manager />
   </component>
@@ -1204,18 +1262,17 @@
         </state>
       </provider>
     </entry>
-    <entry file="file://$PROJECT_DIR$/src/KalmanFilter.cpp">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="1980">
-          <caret line="110" column="1" selection-start-line="110" selection-start-column="1" selection-end-line="110" selection-end-column="1" />
-          <folding />
-        </state>
-      </provider>
-    </entry>
     <entry file="file://$PROJECT_DIR$/msg/fallState.msg">
       <provider selected="true" editor-type-id="text-editor">
         <state relative-caret-position="252">
           <caret line="14" column="14" selection-start-line="14" selection-start-column="14" selection-end-line="14" selection-end-column="14" />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file:///usr/include/eigen3/Eigen/src/Core/Redux.h">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="737">
+          <caret line="420" column="4" selection-start-line="420" selection-start-column="4" selection-end-line="420" selection-end-column="4" />
         </state>
       </provider>
     </entry>
@@ -1227,53 +1284,54 @@
         </state>
       </provider>
     </entry>
-    <entry file="file://$PROJECT_DIR$/src/Robot_Model.cpp">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="1656">
-          <caret line="92" column="68" selection-start-line="92" selection-start-column="68" selection-end-line="92" selection-end-column="68" />
-          <folding />
-        </state>
-      </provider>
-    </entry>
     <entry file="file://$PROJECT_DIR$/include/Robot_Model.h">
       <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="1746">
-          <caret line="97" column="48" selection-start-line="97" selection-start-column="48" selection-end-line="97" selection-end-column="48" />
+        <state relative-caret-position="1620">
+          <caret line="90" column="25" selection-start-line="90" selection-start-column="25" selection-end-line="90" selection-end-column="25" />
           <folding />
         </state>
       </provider>
     </entry>
-    <entry file="file:///usr/include/eigen3/Eigen/src/Core/Redux.h">
+    <entry file="file://$PROJECT_DIR$/src/KalmanFilter.cpp">
       <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="737">
-          <caret line="420" column="4" selection-start-line="420" selection-start-column="4" selection-end-line="420" selection-end-column="4" />
-        </state>
-      </provider>
-    </entry>
-    <entry file="file://$PROJECT_DIR$/src/fall_detection_node.cpp">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="188">
-          <caret line="42" column="3" selection-start-line="42" selection-start-column="3" selection-end-line="42" selection-end-column="3" />
-          <folding>
-            <element signature="e#1627#1647#0" expanded="true" />
-          </folding>
+        <state relative-caret-position="2070">
+          <caret line="115" column="21" selection-start-line="115" selection-start-column="21" selection-end-line="115" selection-end-column="21" />
+          <folding />
         </state>
       </provider>
     </entry>
     <entry file="file://$PROJECT_DIR$/include/fall_detection_mod.h">
       <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="399">
-          <caret line="157" column="19" selection-start-line="157" selection-start-column="19" selection-end-line="157" selection-end-column="19" />
+        <state relative-caret-position="1440">
+          <caret line="80" column="4" selection-start-line="80" selection-start-column="4" selection-end-line="80" selection-end-column="22" />
           <folding>
             <element signature="e#61#80#0" expanded="true" />
           </folding>
         </state>
       </provider>
     </entry>
+    <entry file="file://$PROJECT_DIR$/src/fall_detection_node.cpp">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="1944">
+          <caret line="108" column="0" selection-start-line="108" selection-start-column="0" selection-end-line="108" selection-end-column="0" />
+          <folding>
+            <element signature="e#1627#1647#0" expanded="true" />
+          </folding>
+        </state>
+      </provider>
+    </entry>
     <entry file="file://$PROJECT_DIR$/src/fall_detection_mod.cpp">
       <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="1320">
-          <caret line="1674" column="5" selection-start-line="1674" selection-start-column="5" selection-end-line="1674" selection-end-column="5" />
+        <state relative-caret-position="41544">
+          <caret line="2308" column="62" selection-start-line="2308" selection-start-column="62" selection-end-line="2308" selection-end-column="62" />
+          <folding />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/src/Robot_Model.cpp">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="432">
+          <caret line="554" column="18" selection-start-line="554" selection-start-column="18" selection-end-line="554" selection-end-column="18" />
           <folding />
         </state>
       </provider>

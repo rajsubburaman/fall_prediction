@@ -60,7 +60,7 @@ tdata=$(echo $pdata | sed -r 's/[.]+//g' | sed -r 's/[ ]+/_/g')
 export tdata="$tdata"
 read -p "Would you like to record the data (y/n): " Record_data;
 if [ "$Record_data" = "y" ]; then
-(xterm -hold -e 'rostopic echo -p /bigman/fall_data > /home/rajesh/catkin_ws/src/fall_detection/scripts/Scenario4_101116/falldata_$tdata.rtp')&
+(xterm -hold -e 'rostopic echo -p /bigman/fall_data > /home/rajesh/catkin_ws/src/fall_detection/scripts/MachineLearn/Scn1_1112017/fdat_$tdata.rtp')&
 sleep 2;
 fi
 read -p "Apply disturbance (y/n): " text1;

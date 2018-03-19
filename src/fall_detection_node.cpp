@@ -104,19 +104,22 @@ int main(int argc, char **argv)
    * will exit when Ctrl-C is pressed, or the node is shutdown by the master.
    */
     // %Tag(SPIN)%
-    ros::Rate rate(800);
+    ros::Rate rate(250);
     ros::Time last_time = ros::Time::now();
 
     while(ros::ok())
     {
-        fall_mod->Extract_data();
-        fall_mod->OptFlow_image();
-        if(fall_mod->fall_predict==0)
+        if(fall_mod->readSim)
         {
-            fall_mod->Filter_data();
+            fall_mod->Extract_data();
+            fall_mod->OptFlow_image();
+            if(fall_mod->fall_predict==0)
+            {
+                fall_mod->Filter_data();
+            }
+            fall_mod->Publish_data();
+            fall_mod->Retract_force();
         }
-        fall_mod->Publish_data();
-        fall_mod->Retract_force();
         ros::spinOnce();
         rate.sleep();
     }

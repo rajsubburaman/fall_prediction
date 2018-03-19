@@ -3,7 +3,6 @@
 #Launch ros server
 (xterm -hold -e roscore)&
 sleep 2;
-
 rosPID=$(ps -u rajesh | grep xterm | tr -d " " | cut -d" " -f1 | cut -d "p" -f1 | tail -n1);
 echo "ROS PID: " $rosPID;
 #read -p "Check the ros PID: " text1;

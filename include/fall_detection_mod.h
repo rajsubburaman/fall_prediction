@@ -52,13 +52,12 @@
 #include <fall_detection/RvizMarkers.h>
 #include <fall_detection/MultiArray.h>
 #include <custom_msg/RvizMarkersSep.h>
+#include <custom_msg/robot_state.h>
 #include <custom_srvs/InitCtrlFall.h>
 
 using namespace RigidBodyDynamics;
 using namespace Eigen;
-using namespace cv;
 
-static const std::string OPENCV_WINDOW = "Optical Flow";
 
 class fall_detection_mod
 {
@@ -67,7 +66,7 @@ private:
     ros::NodeHandle n;
 
     // Subscribers
-    ros::Subscriber sub1, sub2, sub3, sub4, sub5, sub6, sub7, sub8, sub9, sub10;
+    ros::Subscriber sub1, sub2;
 
     // Publishers
     ros::Publisher pub1, pub2, pub3, rviz_pub;
@@ -91,7 +90,6 @@ private:
     gazebo_msgs::ContactsState sen_LCon, sen_RCon, sen_PCon;
     sensor_msgs::ImageConstPtr camL_img;
     geometry_msgs::PolygonStamped sen_Polyg;
-
 
     Model rob_mod;
     Robot_Model *robot1 = NULL;
@@ -150,11 +148,6 @@ private:
     double m_frate,m_frate_zmp,m_frate_of;
     double imu_wt,con_wt,cg_wt,zmp_wt,vis_wt,cap_wt;
 
-    Mat gray, prevGray, opt_image;
-    std::vector<cv::Point2f> points[2];
-    int MAX_COUNT;
-    float pixel_size;
-    bool needToInit;
     double op_flow;
 
     struct Contact
@@ -227,10 +220,12 @@ private:
     fall_detection::fallState fallData;
     fall_detection::RvizMarkers rvizData;
     custom_msg::RvizMarkersSep rvizD;
+    custom_msg::robot_state robState;
 
 public:
 
       unsigned int fall_predict, fall_detect, pause_node;
+      bool readSim = false;
       fall_detection_mod(Model model0);
       ~fall_detection_mod();
       void get_iniParam(const char* filename);
@@ -352,13 +347,7 @@ public:
                             const double &Ag_lmt,
                             const double &Am);
 
-      void actJoints_Callback(const sensor_msgs::JointState &msg_Ajnt);
-      void baseJoints_Callback(const gazebo_msgs::ModelStates &msg_Bjnt);
-      void IMU_Callback(const sensor_msgs::Imu &msg_Imu);
-      void L_FT_Callback(const geometry_msgs::WrenchStamped &msg_LFT);
-      void R_FT_Callback(const geometry_msgs::WrenchStamped &msg_RFT);
-      void L_PR_Callback(const gazebo_msgs::ContactsState &msg_LPR);
-      void R_PR_Callback(const gazebo_msgs::ContactsState &msg_RPR);
+      void robot_state_Callback(const custom_msg::robot_state &msg_rob_state);
       void Trans_Platform_Callback(const sensor_msgs::JointState &msg_APjnt);
 
       bool Push(fall_detection::PushStructCmd::Request &req,
@@ -370,7 +359,6 @@ public:
       void PF_callback(const gazebo_msgs::ContactsState &msg_PF);
       void SupPolyg_callback(const geometry_msgs::PolygonStamped &msg_SupPolyg);
       void OptFlow_image();
-      void LeftCam_Callback(const sensor_msgs::ImageConstPtr &msg_img);
       void visionNode_Callback(const std_msgs::Float64 &msg_flow);
       void capture_point();
       void cfall_server();
