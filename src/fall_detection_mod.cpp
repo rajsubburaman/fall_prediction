@@ -1869,29 +1869,49 @@ void fall_detection_mod::Filter_data()
         /*------------------------------------ CG Data Filtering -------------------------------------------*/
         std::cout<<"/********** Filtering CG **********/"<<std::endl;
         std::cout<<"CG position --------"<<std::endl;
-        Vector3d temp(0.0,0.0,0.0);
+        Vector3d tempMax(0.0,0.0,0.0), tempMin(0.0,0.0,0.0);
         //filter_dataM(rob_unfiltData.ufilt_CGpos,3,3,rob_filtData.filt_CGpos);
         rob_filtData.filt_CGpos = MatrixXd::Zero(monitor_bwidth,3);
         for(unsigned int i=0; i<rob_unfiltData.ufilt_CGpos.size();i++)
         {
             rob_filtData.filt_CGpos.row(i) = rob_unfiltData.ufilt_CGpos[i];
         }
-        temp = rob_filtData.filt_CGpos.colwise().maxCoeff();
-        Set_fallindV2(temp,max_thres.CGPos_lmt,min_thres.CGPos_lmt,2,1,"geq");
-        temp.setZero(3);
-        temp = rob_filtData.filt_CGpos.colwise().minCoeff();
-        Set_fallindV2(temp,max_thres.CGPos_lmt,min_thres.CGPos_lmt,2,1,"leq");
-        temp.setZero(3);
+        tempMax = rob_filtData.filt_CGpos.colwise().maxCoeff();
+        //Set_fallindV2(temp,max_thres.CGPos_lmt,min_thres.CGPos_lmt,2,1,"geq");
+        tempMin = rob_filtData.filt_CGpos.colwise().minCoeff();
+        //Set_fallindV2(temp,max_thres.CGPos_lmt,min_thres.CGPos_lmt,2,1,"leq");
+
+        // Filtered position data for GP
+        fallData.position.clear();
+        for(unsigned int j=0; j=3; j++)
+        {
+            if(std::abs(tempMax(j))>std::abs(tempMin(j)))
+                fallData.position.push_back(tempMax(j));
+            else
+                fallData.position.push_back(tempMin(j));
+        }
+        tempMin.setZero(3);
+        tempMax.setZero(3);
 
         std::cout<<"CG velocity --------"<<std::endl;
 
         filter_dataM(rob_unfiltData.ufilt_CGvel,h_frate_ac,h_frate_ac,rob_filtData.filt_CGvel);
-        temp = rob_filtData.filt_CGvel.colwise().maxCoeff();
-        Set_fallindV2(temp,max_thres.CGVel_lmt,min_thres.CGVel_lmt,2,1.0,"geq");
-        temp.setZero(3);
-        temp = rob_filtData.filt_CGvel.colwise().minCoeff();
-        Set_fallindV2(temp,max_thres.CGVel_lmt,min_thres.CGVel_lmt,2,1.0,"leq");
-        temp.setZero(3);
+        tempMax = rob_filtData.filt_CGvel.colwise().maxCoeff();
+        //Set_fallindV2(temp,max_thres.CGVel_lmt,min_thres.CGVel_lmt,2,1.0,"geq");
+        tempMin = rob_filtData.filt_CGvel.colwise().minCoeff();
+        //Set_fallindV2(temp,max_thres.CGVel_lmt,min_thres.CGVel_lmt,2,1.0,"leq");
+
+        // Filtered velocity data for GP
+        fallData.velocity.clear();
+        for(unsigned int j=0; j=3; j++)
+        {
+            if(std::abs(tempMax(j))>std::abs(tempMin(j)))
+                fallData.velocity.push_back(tempMax(j));
+            else
+                fallData.velocity.push_back(tempMin(j));
+        }
+        tempMin.setZero(3);
+        tempMax.setZero(3);
 
         Vector4d vec_angle;
         motion_vec(vec_angle);
@@ -1900,30 +1920,45 @@ void fall_detection_mod::Filter_data()
         std::cout<<"/********** Filtering ZMP **********/"<<std::endl;
         std::cout<<"ZMP position --------"<<std::endl;
         filter_dataM(rob_unfiltData.ufilt_ZMP,h_frate_zmp,m_frate_zmp,rob_filtData.filt_ZMP);
-        temp = rob_filtData.filt_ZMP.colwise().maxCoeff();
-        std::cout<<"thres size: "<<max_thres.ZMP_lmt.size()<<std::endl;
-        std::cout<<"max_thres: "<<max_thres.ZMP_lmt[0]<<" "<<max_thres.ZMP_lmt[1]<<std::endl;
-        Set_fallindV2(temp,max_thres.ZMP_lmt,min_thres.ZMP_lmt,2,1.0,"geq");
-        temp.setZero(3);
-        temp = rob_filtData.filt_ZMP.colwise().minCoeff();
-        Set_fallindV2(temp,max_thres.ZMP_lmt,min_thres.ZMP_lmt,2,1.0,"leq");
-        temp.setZero(3);
+        tempMax = rob_filtData.filt_ZMP.colwise().maxCoeff();
+        //std::cout<<"thres size: "<<max_thres.ZMP_lmt.size()<<std::endl;
+        //std::cout<<"max_thres: "<<max_thres.ZMP_lmt[0]<<" "<<max_thres.ZMP_lmt[1]<<std::endl;
+        //Set_fallindV2(temp,max_thres.ZMP_lmt,min_thres.ZMP_lmt,2,1.0,"geq");
+        tempMin = rob_filtData.filt_ZMP.colwise().minCoeff();
+        //Set_fallindV2(temp,max_thres.ZMP_lmt,min_thres.ZMP_lmt,2,1.0,"leq");
+        fallData.velocity.clear();
+        for(unsigned int j=0; j=2; j++)
+        {
+            if(std::abs(tempMax(j))>std::abs(tempMin(j)))
+                fallData.zmp.push_back(tempMax(j));
+            else
+                fallData.zmp.push_back(tempMin(j));
+        }
+        tempMin.setZero(3);
+        tempMax.setZero(3);
         /*------------------------------------ IMU Data Filtering -------------------------------------------*/
         std::cout<<"/********** Filtering IMU **********/"<<std::endl;
         std::cout<<"IMU orient --------"<<std::endl;
-        temp.setZero(3);
+
         //filter_dataM(rob_unfiltData.ufilt_IMUorient,3,3,rob_filtData.filt_IMUorient);
         rob_filtData.filt_IMUorient = MatrixXd::Zero(monitor_bwidth,3);
         for(unsigned int i=0; i<rob_unfiltData.ufilt_IMUorient.size();i++)
         {
             rob_filtData.filt_IMUorient.row(i) = rob_unfiltData.ufilt_IMUorient[i];
         }
-        temp = rob_filtData.filt_IMUorient.colwise().maxCoeff();
-        Set_fallindV2(temp,max_thres.IMUorient_lmt,min_thres.IMUorient_lmt,2,1.0,"geq");
-        temp.setZero(3);
-        temp = rob_filtData.filt_IMUorient.colwise().minCoeff();
-        Set_fallindV2(temp,max_thres.IMUorient_lmt,min_thres.IMUorient_lmt,2,1.0,"leq");
-        temp.setZero(3);
+        tempMax = rob_filtData.filt_IMUorient.colwise().maxCoeff();
+        //Set_fallindV2(temp,max_thres.IMUorient_lmt,min_thres.IMUorient_lmt,2,1.0,"geq");
+        tempMin = rob_filtData.filt_IMUorient.colwise().minCoeff();
+        //Set_fallindV2(temp,max_thres.IMUorient_lmt,min_thres.IMUorient_lmt,2,1.0,"leq");
+        for(unsigned int j=0; j=2; j++)
+        {
+            if(std::abs(tempMax(j))>std::abs(tempMin(j)))
+                fallData.orientation.push_back(tempMax(j));
+            else
+                fallData.orientation.push_back(tempMin(j));
+        }
+        tempMin.setZero(3);
+        tempMax.setZero(3);
 
         std::cout<<"IMU angular velocity --------"<<std::endl;
         filter_dataM(rob_unfiltData.ufilt_IMUangvel,h_frate_ac,h_frate_ac,rob_filtData.filt_IMUangvel);
