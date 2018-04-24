@@ -69,6 +69,7 @@ find_package(OpenCV REQUIRED)
    FILES
    PushStructCmd.srv
    FpredParam.srv
+   select_features.srv
  )
 
 ## Generate actions in the 'action' folder
