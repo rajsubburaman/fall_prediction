@@ -70,6 +70,7 @@ find_package(OpenCV REQUIRED)
    PushStructCmd.srv
    FpredParam.srv
    select_features.srv
+   gp_prediction.srv
  )
 
 ## Generate actions in the 'action' folder

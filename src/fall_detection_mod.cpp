@@ -109,8 +109,8 @@ void fall_detection_mod::init_Param()
     sen_jnt.position.reserve(Jnt_size);
     sen_jnt.velocity.reserve(Jnt_size);
 
-    h_frate = 5; h_frate_ac = 5; h_frate_zmp = 21; Pfrate = 5; h_frate_of = 31;
-    m_frate = 5; m_frate_zmp = 21; m_frate_of = 31;
+    h_frate = 5; h_frate_ac = 5; h_frate_zmp = 41; Pfrate = 5; h_frate_of = 31;
+    m_frate = 5; m_frate_zmp = 41; m_frate_of = 31;
 
     cg_wt = ini_vec[2];
     zmp_wt = ini_vec[3];
@@ -123,7 +123,7 @@ void fall_detection_mod::init_Param()
     dist_dir = 0;
     Pangle = 0.0;
     retract_ram = 0; fcount = 0;
-    fall_predict = 0; fall_detect = 0;
+    fall_predict = 0; fall_detect = 0; gp_predict = 0;
     ext_Lft_con = 0; ext_Rft_con = 0;
     norm_mat.resize(4,3);
     norm_mat << 1, 0, 0,
@@ -217,6 +217,7 @@ void fall_detection_mod::init_Srvs()
 {
     apply_force = n.advertiseService("Push",&fall_detection_mod::Push,this);
     set_fpred_param = n.advertiseService("Set_FpredParam",&fall_detection_mod::Set_FpredParam,this);
+    gp_result_server = n.advertiseService("gp_prediction_srv",&fall_detection_mod::gp_result_Callback,this);
     pause_Sim = n.serviceClient<std_srvs::Empty>("gazebo/pause_physics");
     act_CtrlFall = n.serviceClient<custom_srvs::InitCtrlFall>("Activate_CtrlFall");
     Deact_CtrlFall = n.serviceClient<custom_srvs::InitCtrlFall>("Activate_CtrlFall");
@@ -1669,6 +1670,7 @@ void fall_detection_mod::Extract_data()
 
         std::cout<<"-------------IMU data:--------------"<<std::endl;
         std::cout<<IMU_sense.transpose()<<std::endl;*/
+    std::cout<<_Eul.transpose()<<std::endl;
     std::cout<<"--------------- Left foot contact ---------------"<<std::endl;
 
     //fallData.Lfeet_force.clear();
@@ -1722,8 +1724,8 @@ void fall_detection_mod::Extract_data()
             Lf_conPos_Lthres = Lft_cons.colwise().minCoeff();
         }
     lft_Area = robState.Lfeet_conArea;
-
-
+    std::cout<<"left feet force: "<<robState.Lfeet_force[0]<<" "<<robState.Lfeet_force[1]<<" "<<robState.Lfeet_force[2]<<std::endl;
+    std::cout<<"left feet con area: "<<robState.Lfeet_conArea<<std::endl;
     std::cout<<"------------------- Right foot contact -----------------"<<std::endl;
     Vector3d temp_Rftpos(0.0,0.0,0.0);
     Vector3d dist_Rftpos(0.0,0.0,0.0);
@@ -1915,10 +1917,20 @@ void fall_detection_mod::Filter_data()
         /*------------------------------------ ZMP Data Filtering -------------------------------------------*/
         std::cout<<"/********** Filtering ZMP **********/"<<std::endl;
         std::cout<<"ZMP position --------"<<std::endl;
+        /*std::cout<<"unfiltered data:"<<std::endl;
+        for(unsigned int kk = 0; kk<rob_unfiltData.ufilt_ZMP.size();kk++)
+        {
+            std::cout<<rob_unfiltData.ufilt_ZMP[kk].transpose()<<std::endl;
+        }*/
+        h_t = 0.0;
         filter_dataM(rob_unfiltData.ufilt_ZMP,h_frate_zmp,m_frate_zmp,rob_filtData.filt_ZMP);
+        h_t = 1.0;
+        /*std::cout<<"filtered data: "<<std::endl;
+        std::cout<<rob_filtData.filt_ZMP<<std::endl;*/
         tempMax = rob_filtData.filt_ZMP.colwise().maxCoeff();
         tempMin = rob_filtData.filt_ZMP.colwise().minCoeff();
-
+        std::cout<<"Max: "<<tempMax.transpose()<<std::endl;
+        std::cout<<"Min: "<<tempMin.transpose()<<std::endl;
         fallData.zmp.clear();
         for(unsigned int j=0; j<2; j++)
         {
@@ -1988,7 +2000,7 @@ void fall_detection_mod::Filter_data()
         {
             fz_temp.row(k)=rob_unfiltData.ufilt_lft_Force[k];
         }
-        filter_dataM(rob_unfiltData.ufilt_lft_Force,h_frate_ac,m_frate,rob_filtData.filt_lft_Force);
+        filter_dataM(rob_unfiltData.ufilt_lft_Force,21,21,rob_filtData.filt_lft_Force);
         std::cout<<"Lft force (max): "<<std::endl;
         ft_temp = rob_filtData.filt_lft_Force.col(2);
         fallData.Lfeet_force.clear();
@@ -2006,6 +2018,11 @@ void fall_detection_mod::Filter_data()
 
         filter_dataV(rob_unfiltData.ufilt_lft_conArea,h_frate_ac,h_frate_ac,rob_filtData.filt_lft_conArea);
         //temp_d2 = sDeviation(rob_filtData.filt_lft_conArea.tail(con_dat_size));
+        rob_filtData.filt_lft_conArea = VectorXd::Zero(rob_unfiltData.ufilt_lft_conArea.size());
+        for(unsigned int k=0;k<50;k++)
+        {
+            rob_filtData.filt_lft_conArea(k) = rob_unfiltData.ufilt_lft_conArea[k];
+        }
         double meanA = 0.0;
         meanA = (rob_filtData.filt_lft_conArea.tail(con_dat_size).sum())/con_dat_size;
         fallData.Lfeet_conArea.clear();
@@ -2016,6 +2033,8 @@ void fall_detection_mod::Filter_data()
         /*----------------------------- Right Feet Contact sensor Data Filtering ----------------------------*/
         std::cout<<"/********** Filtering RFT Force **********/"<<std::endl;
         filter_dataM(rob_unfiltData.ufilt_rft_Force,h_frate_ac,m_frate,rob_filtData.filt_rft_Force);
+        std::cout<<"rob_filt force:"<<std::endl;
+        std::cout<<rob_filtData.filt_rft_Force<<std::endl;
         ft_temp = rob_filtData.filt_rft_Force.col(2);
         fallData.Rfeet_force.clear();
         if(std::abs(ft_temp.maxCoeff())>std::abs(ft_temp.minCoeff()))
@@ -2031,6 +2050,11 @@ void fall_detection_mod::Filter_data()
         //temp_d = sDeviation(rft_force_grad);
 
         filter_dataV(rob_unfiltData.ufilt_rft_conArea,h_frate_ac,h_frate_ac,rob_filtData.filt_rft_conArea);
+        rob_filtData.filt_rft_conArea = VectorXd::Zero(rob_unfiltData.ufilt_rft_conArea.size());
+        for(unsigned int k=0;k<50;k++)
+        {
+            rob_filtData.filt_rft_conArea(k) = rob_unfiltData.ufilt_rft_conArea[k];
+        }
         meanA = (rob_filtData.filt_rft_conArea.tail(con_dat_size).sum())/con_dat_size;
         fallData.Rfeet_conArea.clear();
         fallData.Rfeet_conArea.push_back(meanA);
@@ -2040,6 +2064,7 @@ void fall_detection_mod::Filter_data()
         {
             rob_footArea(i) = rob_ftArea[i];
         }
+        std::cout<<"robot con area: "<<rob_footArea.transpose()<<std::endl;
         double mean_robA = rob_footArea.tail(con_dat_size).sum()/con_dat_size;
         temp_d2 = sDeviation(rob_footArea.tail(con_dat_size));
 
@@ -2126,59 +2151,32 @@ void fall_detection_mod::Publish_data()
     {
         fallData.FallIndicator = 0;
     }
+    if(fallData.zmp.size()>0)
+    std::cout<<"zmp (publish): "<<fallData.zmp[0]<<" "<<fallData.zmp[1]<<std::endl;
+
     pub1.publish(fallData);
 
-    std::cout<<"Fall Indicator: "<<fallData.FallIndicator<<std::endl;
-    std::cout<<"inivec[19]: "<<ini_vec[19]<<std::endl;
-    unsigned int _Lfoot_Ocon = 0, _Rfoot_Ocon = 0;
-    if(F_ind.size()>=Mcon)
-    {
-        VectorXd temp = VectorXd::Zero(F_ind.size());
-        for(unsigned int i=0; i<F_ind.size(); i++)
-        {
-            temp(i) = F_ind[i];
-        }
-        ind_mean = temp.tail(Mcon).sum()/Mcon;
-        F_ind.erase(F_ind.begin());
-        std::cout<<"Stored values: "<<std::endl;
-        std::cout<<temp.transpose()<<std::endl;
-            _Lfoot_Ocon = 1;
-            _Rfoot_Ocon = 1;
-            ext_Rft_con=1;
-            ext_Lft_con=1;
-    }
-    std::cout<<"ind mean: "<<ind_mean<<std::endl;
+    std_srvs::Empty srv;
+    if((gp_predict == 1)&&(fall_predict == 0))
+      {
+       //cfall_server();
+       fall_predict = 1;
+       std::cout<<"Simulation paused (fall prediction) !!!"<<std::endl;
+       std::cout<<"Disturbance direction: "<<dist_dir<<std::endl;
+       Pforce_mag.push_back(Pf_mag);
+       Rob_Orient(0) = Q_sense(3);
+       Rob_Orient(1) = Q_sense(4);
+       fpred_time = secs;
+       pause_Sim.call(srv);
+      }
 
-    MatrixXd J, J_temp;
-    Eigen::HouseholderQR<MatrixXd> qr(J.rows(),J.cols());
-    qr.compute(J_temp);
-    MatrixXd R = qr.matrixQR().template  triangularView<Upper>();
-
-    if((fallData.FallIndicator >=indThres)&&(ind_mean>=indThres)&&(_Lfoot_Ocon==1)&&(_Rfoot_Ocon==1)
-            &&(threshold_set==1))
-    {
-        ind_mean = 0.0;
-        std_srvs::Empty srv;
-        if(fall_predict == 0)
-        {
-            fall_predict = 1;
-            cfall_server();
-            //pause_Sim.call(srv);
-            std::cout<<"Simulation paused (fall prediction) !!!"<<std::endl;
-            std::cout<<"Disturbance direction: "<<dist_dir<<std::endl;
-            Pforce_mag.push_back(Pf_mag);
-            Rob_Orient(0) = Q_sense(3);
-            Rob_Orient(1) = Q_sense(4);
-            fpred_time = secs;
-        }
-    }
     if(((std::abs(Q_sense(3))>=1.48)||((std::abs(Q_sense(4)))>=1.48))&&(fall_detect == 0)&&(fall_predict == 1))
     {
         std_srvs::Empty srv;
 
         fall_detect = 1;
         std::cout<<"Simulation paused (fall detection) !!!"<<std::endl;
-        Dcfall_server();
+        //Dcfall_server();
         fdetect_time = secs;
         //pause_Sim.call(srv);
         std::cout<<"Fall prediction time: "<<fpred_time<<std::endl;
@@ -2197,7 +2195,7 @@ void fall_detection_mod::Publish_data()
             std::cout<<"Total impulse applied: "<<impulse<<std::endl;
             impulse = 0.0;
         }
-        //print_falldata("/home/rajesh/catkin_ws/devel/lib/fall_detection/Fall_PredDet_09042017_KMF_tunInd.txt");
+        print_falldata("/home/rajesh/catkin_ws/devel/lib/fall_detection/GP_Prediction/Fall_PredDet_FPS_GP_25042018.txt");
         std::cout<<"Enters the fall detection module"<<std::endl;
     }
 
@@ -2208,7 +2206,7 @@ void fall_detection_mod::Publish_data()
 
         std::cout<<"Simulation paused (fall detection failure) !!!"<<std::endl;
 
-        //print_falldata("/home/rajesh/catkin_ws/devel/lib/fall_detection/Fall_PredDet_09042017_KMF_tunInd.txt");
+        print_falldata("/home/rajesh/catkin_ws/devel/lib/fall_detection/Fall_PredDet_FPS_GP_25042018.txt");
         std::cout<<"Enters the fall detection module"<<std::endl;
     }
 
@@ -2311,5 +2309,16 @@ bool fall_detection_mod::Set_FpredParam(fall_detection::FpredParam::Request &req
     /*std::cout<<"last element: "<<req.ParamVec[19]<<std::endl;
     std_srvs::Empty srv;
     pause_Sim.call(srv);*/
+    return (true);
+}
+
+bool fall_detection_mod::gp_result_Callback(fall_detection::gp_prediction::Request &req,
+                                            fall_detection::gp_prediction::Response &resp)
+{
+    gp_predict = req.pred_success;
+    if(gp_predict)
+    {
+        resp.stop_prediction = false;
+    }
     return (true);
 }

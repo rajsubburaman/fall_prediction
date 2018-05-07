@@ -51,6 +51,7 @@
 #include <fall_detection/fallState.h>
 #include <fall_detection/RvizMarkers.h>
 #include <fall_detection/MultiArray.h>
+#include <fall_detection/gp_prediction.h>
 #include <custom_msg/RvizMarkersSep.h>
 #include <custom_msg/robot_state.h>
 #include <custom_srvs/InitCtrlFall.h>
@@ -77,7 +78,7 @@ private:
                    torso_1, torso_2, torso_3, neck_1, neck_2;
 
     // Services
-    ros::ServiceServer apply_force, set_fpred_param;
+    ros::ServiceServer apply_force, set_fpred_param, gp_result_server;
     ros::ServiceClient pause_Sim, act_CtrlFall, Deact_CtrlFall;
 
     // Sensor msgs
@@ -224,7 +225,7 @@ private:
 
 public:
 
-      unsigned int fall_predict, fall_detect, pause_node;
+      unsigned int fall_predict, fall_detect, pause_node, gp_predict;
       bool readSim = false;
       fall_detection_mod(Model model0);
       ~fall_detection_mod();
@@ -355,6 +356,9 @@ public:
 
       bool Set_FpredParam(fall_detection::FpredParam::Request &req,
                           fall_detection::FpredParam::Response &resp);
+
+      bool gp_result_Callback(fall_detection::gp_prediction::Request &req,
+                              fall_detection::gp_prediction::Response &resp);
 
       void PF_callback(const gazebo_msgs::ContactsState &msg_PF);
       void SupPolyg_callback(const geometry_msgs::PolygonStamped &msg_SupPolyg);
