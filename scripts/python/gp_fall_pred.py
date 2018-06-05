@@ -16,8 +16,6 @@ from fall_detection.srv import *
 from std_srvs.srv import Empty
 from std_msgs.msg import String
 
-
-
 class gp_predictor():
 
     def __init__(self):
@@ -54,18 +52,20 @@ class gp_predictor():
              if self.predicting_flag == True:
                 self.pred_res = self.gp_model.predict(self.sel_feat)
                 self.pred_prob = self.gp_model.predict_proba(self.sel_feat)
+                s = 'current probability ---'
+                print(s)
                 print(self.pred_prob[:, 1])
-                if self.pred_prob[:, 1] >= 0.65:
-                   if len(self.prob_lst) < 10:
+                if self.pred_prob[:, 1] >= 0.55:
+                   if len(self.prob_lst) < 10.0:
                       self.prob_lst.append(self.pred_prob[:, 1])
                    else:
                       self.prob_lst[-1] = self.pred_prob[:, 1]
                    print(self.prob_lst)
-                   av_prob = (sum(self.prob_lst))/10
+                   av_prob = (sum(self.prob_lst))/10.0
                    s = 'average probability ---'
                    print(s)
                    print(av_prob)
-                   if av_prob >= 0.65:
+                   if av_prob >= 0.55:
                       self.pred_res = 1
                    else:
                       self.pred_res = 0
@@ -77,6 +77,8 @@ class gp_predictor():
                 print(s)
                 self.gp_result_client()
                 #self.pause_client()
+             s = '---------------------------------------------------------------'
+             print(s)
              rospy.sleep(0.004)
 
     def falldata_callback(self, msg):
@@ -113,6 +115,9 @@ class gp_predictor():
 
 
     def mean_normalize_features(self, _feat, _avg_rang_feat):
+        s = 'raw feature:'
+        print(s)
+        print(_feat)
         for l in range(0, len(_feat)):
             _feat[l] = (_feat[l] - _avg_rang_feat[l, 0])/_avg_rang_feat[l, 1]
         _feat = _feat.reshape(1, -1)
@@ -121,6 +126,8 @@ class gp_predictor():
         temp[:, 1:2] = _feat[:, 2:3]
         temp[:, 2:3] = _feat[:, 6:7]
         temp = temp.reshape(1, -1)
+        s = 'mean normalized:'
+        print(s)
         print(_feat)
         #print(s)
         print(temp)

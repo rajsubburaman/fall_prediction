@@ -109,8 +109,8 @@ void fall_detection_mod::init_Param()
     sen_jnt.position.reserve(Jnt_size);
     sen_jnt.velocity.reserve(Jnt_size);
 
-    h_frate = 5; h_frate_ac = 5; h_frate_zmp = 41; Pfrate = 5; h_frate_of = 31;
-    m_frate = 5; m_frate_zmp = 41; m_frate_of = 31;
+    h_frate = 5; h_frate_ac = 5; h_frate_zmp = 41; Pfrate = 5; h_frate_of = 11;
+    m_frate = 5; m_frate_zmp = 41; m_frate_of = 11;
 
     cg_wt = ini_vec[2];
     zmp_wt = ini_vec[3];
@@ -2003,6 +2003,7 @@ void fall_detection_mod::Filter_data()
         filter_dataM(rob_unfiltData.ufilt_lft_Force,21,21,rob_filtData.filt_lft_Force);
         std::cout<<"Lft force (max): "<<std::endl;
         ft_temp = rob_filtData.filt_lft_Force.col(2);
+        ft_temp = ft_temp.cwiseAbs();
         fallData.Lfeet_force.clear();
         if(std::abs(ft_temp.maxCoeff())>std::abs(ft_temp.minCoeff()))
             fallData.Lfeet_force.push_back(ft_temp.maxCoeff());
@@ -2032,10 +2033,11 @@ void fall_detection_mod::Filter_data()
 
         /*----------------------------- Right Feet Contact sensor Data Filtering ----------------------------*/
         std::cout<<"/********** Filtering RFT Force **********/"<<std::endl;
-        filter_dataM(rob_unfiltData.ufilt_rft_Force,h_frate_ac,m_frate,rob_filtData.filt_rft_Force);
+        filter_dataM(rob_unfiltData.ufilt_rft_Force,21,21,rob_filtData.filt_rft_Force);
         std::cout<<"rob_filt force:"<<std::endl;
         std::cout<<rob_filtData.filt_rft_Force<<std::endl;
         ft_temp = rob_filtData.filt_rft_Force.col(2);
+        ft_temp = ft_temp.cwiseAbs();
         fallData.Rfeet_force.clear();
         if(std::abs(ft_temp.maxCoeff())>std::abs(ft_temp.minCoeff()))
             fallData.Rfeet_force.push_back(ft_temp.maxCoeff());
@@ -2086,7 +2088,12 @@ void fall_detection_mod::Filter_data()
 
         /*------------------------------------------------ Optical Flow Data Filtering -------------------------------------*/
         std::cout<<"/********** Optical Flow **********/"<<std::endl;
-        filter_dataV(rob_unfiltData.ufilt_opt_flow,h_frate_of,m_frate_of,rob_filtData.filt_opt_flow);
+        //filter_dataV(rob_unfiltData.ufilt_opt_flow,h_frate_of,m_frate_of,rob_filtData.filt_opt_flow);
+        rob_filtData.filt_opt_flow = VectorXd::Zero(monitor_bwidth);
+        for(unsigned int i=0; i<rob_unfiltData.ufilt_opt_flow.size();i++)
+        {
+            rob_filtData.filt_opt_flow(i) = rob_unfiltData.ufilt_opt_flow[i];
+        }
         temp_d = rob_filtData.filt_opt_flow.maxCoeff();
         fallData.OptF_max.clear();
         if(std::abs(rob_filtData.filt_opt_flow.maxCoeff())>std::abs(rob_filtData.filt_opt_flow.minCoeff()))
