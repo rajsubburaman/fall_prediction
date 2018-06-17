@@ -53,17 +53,17 @@ sleep 2;
 
 #Initialize the variables
 Dht=( 0 0.1 0.2 0.3 0.4 0.5 0.6 0.7 0.8 0.9 1.0 1.1 );
-Force_range1=( 250 500 750 1000 1250 1500 );
-Force_range2=( 75 150 225 300 375 450 );
+Force_range1=( 150 300 450 600 700 1000 );
+Force_range2=( 50 100 150 200 300 500 );
 Nht=11;
 Nforce=10;
 app_force=0;
 inc_force="y";
 exit_gp="n";
 
-for i in $(seq 3 $Nht); do  
+for i in $(seq 11 $Nht); do  
   echo "disturbance height: "${Dht[i]}
-  for j in $(seq 2 $Nforce); do
+  for j in $(seq 0 $Nforce); do
     if [ "$i" -gt 0 ] || [ "$j" -gt 0 ]; then
      delete_nodes;
      start_nodes;
@@ -90,7 +90,7 @@ for i in $(seq 3 $Nht); do
        fname="${app_force}_${Dht[i]}_$count"
     fi
     echo "file name: "$fname
-    (xterm -hold -e 'rostopic echo -p /bigman/fall_data > /home/rajesh/catkin_ws/src/fall_detection/scripts/fdat_'$fname'.rtp')&
+    (xterm -hold -e 'rostopic echo -p /bigman/state > /home/rajesh/catkin_ws/src/fall_detection/scripts/fdat_'$fname'.rtp')&
     sleep 5;    
     echo "Exerting disturbance: "$app_force
     (rosservice call /Push $app_force ${Dht[i]} & sleep 10);

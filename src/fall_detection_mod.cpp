@@ -1534,10 +1534,12 @@ void fall_detection_mod::OptFlow_image()
     /*fallData.OptF_max.clear();
     fallData.OptF_max.push_back(robState.OptF_max[0]);*/
 
-    if (rob_unfiltData.ufilt_opt_flow.size() < monitor_bwidth) {
+    if (rob_unfiltData.ufilt_opt_flow.size() < monitor_bwidth)
+    {
         rob_unfiltData.ufilt_opt_flow.push_back(robState.OptF_max[0]);
     }
-    else {
+    else
+    {
        rob_unfiltData.ufilt_opt_flow.erase(rob_unfiltData.ufilt_opt_flow.begin());
        rob_unfiltData.ufilt_opt_flow.push_back(robState.OptF_max[0]);
     }
@@ -2005,17 +2007,24 @@ void fall_detection_mod::Filter_data()
         ft_temp = rob_filtData.filt_lft_Force.col(2);
         ft_temp = ft_temp.cwiseAbs();
         fallData.Lfeet_force.clear();
-        if(std::abs(ft_temp.maxCoeff())>std::abs(ft_temp.minCoeff()))
-            fallData.Lfeet_force.push_back(ft_temp.maxCoeff());
-        else
-            fallData.Lfeet_force.push_back(ft_temp.minCoeff());
+        //if(std::abs(ft_temp.maxCoeff())>std::abs(ft_temp.minCoeff()))
+        //    fallData.Lfeet_force.push_back(ft_temp.maxCoeff());
+        //else
+        //    fallData.Lfeet_force.push_back(ft_temp.minCoeff());
+        fallData.Lfeet_force.push_back(ft_temp.tail(50).sum()/50.0);
+        fallData.Lfeet_force.push_back(senData_filt->median(ft_temp.tail(50)));
 
-        lft_force_grad = gradient(rob_filtData.filt_lft_Force.col(2));
+        //lft_force_grad = gradient(rob_filtData.filt_lft_Force.col(2));
+        lft_force_grad = gradient(ft_temp);
         //temp_d = sDeviation(lft_force_grad);
-        if(std::abs(lft_force_grad.maxCoeff())>std::abs(lft_force_grad.minCoeff()))
-            fallData.Lfeet_force.push_back(lft_force_grad.maxCoeff());
-        else
-            fallData.Lfeet_force.push_back(lft_force_grad.minCoeff());
+        //if(std::abs(lft_force_grad.maxCoeff())>std::abs(lft_force_grad.minCoeff()))
+        //  fallData.Lfeet_force.push_back(lft_force_grad.maxCoeff());
+        //else
+        //    fallData.Lfeet_force.push_back(lft_force_grad.minCoeff());
+        fallData.Lfeet_force.push_back(lft_force_grad.tail(50).sum()/50.0);
+        fallData.Lfeet_force.push_back(senData_filt->median(lft_force_grad.tail(50)));
+        fallData.Lfeet_force[2] = fallData.Lfeet_force[0]*fallData.Lfeet_force[2];
+        fallData.Lfeet_force[3] = fallData.Lfeet_force[1]*fallData.Lfeet_force[3];
 
         filter_dataV(rob_unfiltData.ufilt_lft_conArea,h_frate_ac,h_frate_ac,rob_filtData.filt_lft_conArea);
         //temp_d2 = sDeviation(rob_filtData.filt_lft_conArea.tail(con_dat_size));
@@ -2039,17 +2048,25 @@ void fall_detection_mod::Filter_data()
         ft_temp = rob_filtData.filt_rft_Force.col(2);
         ft_temp = ft_temp.cwiseAbs();
         fallData.Rfeet_force.clear();
-        if(std::abs(ft_temp.maxCoeff())>std::abs(ft_temp.minCoeff()))
-            fallData.Rfeet_force.push_back(ft_temp.maxCoeff());
-        else
-            fallData.Rfeet_force.push_back(ft_temp.minCoeff());
+        //if(std::abs(ft_temp.maxCoeff())>std::abs(ft_temp.minCoeff()))
+        //    fallData.Rfeet_force.push_back(ft_temp.maxCoeff());
+        //else
+        //    fallData.Rfeet_force.push_back(ft_temp.minCoeff());
+        fallData.Rfeet_force.push_back(ft_temp.tail(50).sum()/50.0);
+        fallData.Rfeet_force.push_back(senData_filt->median(ft_temp.tail(50)));
 
-        rft_force_grad = gradient(rob_filtData.filt_rft_Force.col(2));
-        if(std::abs(rft_force_grad.maxCoeff())>std::abs(rft_force_grad.minCoeff()))
-            fallData.Rfeet_force.push_back(rft_force_grad.maxCoeff());
-        else
-            fallData.Rfeet_force.push_back(rft_force_grad.minCoeff());
+        //rft_force_grad = gradient(rob_filtData.filt_rft_Force.col(2));
+        rft_force_grad = gradient(ft_temp);
+        //if(std::abs(rft_force_grad.maxCoeff())>std::abs(rft_force_grad.minCoeff()))
+        //    fallData.Rfeet_force.push_back(rft_force_grad.maxCoeff());
+        //else
+        //    fallData.Rfeet_force.push_back(rft_force_grad.minCoeff());
         //temp_d = sDeviation(rft_force_grad);
+        fallData.Rfeet_force.push_back(rft_force_grad.tail(50).sum()/50.0);
+        fallData.Rfeet_force.push_back(senData_filt->median(rft_force_grad.tail(50)));
+        fallData.Rfeet_force[2] = fallData.Rfeet_force[0]*fallData.Rfeet_force[2];
+        fallData.Rfeet_force[3] = fallData.Rfeet_force[1]*fallData.Rfeet_force[3];
+
 
         filter_dataV(rob_unfiltData.ufilt_rft_conArea,h_frate_ac,h_frate_ac,rob_filtData.filt_rft_conArea);
         rob_filtData.filt_rft_conArea = VectorXd::Zero(rob_unfiltData.ufilt_rft_conArea.size());
@@ -2070,9 +2087,10 @@ void fall_detection_mod::Filter_data()
         double mean_robA = rob_footArea.tail(con_dat_size).sum()/con_dat_size;
         temp_d2 = sDeviation(rob_footArea.tail(con_dat_size));
 
+        double tot_force = fallData.Lfeet_force[0] + fallData.Rfeet_force[0];
         fallData.rob_conArea.clear();
-        fallData.rob_conArea.push_back(mean_robA);
-        fallData.rob_conArea.push_back(temp_d2);
+        fallData.rob_conArea.push_back(tot_force*mean_robA);
+        fallData.rob_conArea.push_back(tot_force*temp_d2);
         /*------------------------------------------------ Capture Point -----------------------------------*/
         //std::cout<<"/********** Capture Point **********/"<<std::endl;
         /*capture_point();
@@ -2202,7 +2220,7 @@ void fall_detection_mod::Publish_data()
             std::cout<<"Total impulse applied: "<<impulse<<std::endl;
             impulse = 0.0;
         }
-        print_falldata("/home/rajesh/catkin_ws/devel/lib/fall_detection/GP_Prediction/Fall_PredDet_FPS_GP_25042018.txt");
+        print_falldata("/home/rajesh/catkin_ws/devel/lib/fall_detection/GP_Prediction/Fall_PredDet_FPS_GP_13062018.txt");
         std::cout<<"Enters the fall detection module"<<std::endl;
     }
 
@@ -2213,7 +2231,7 @@ void fall_detection_mod::Publish_data()
 
         std::cout<<"Simulation paused (fall detection failure) !!!"<<std::endl;
 
-        print_falldata("/home/rajesh/catkin_ws/devel/lib/fall_detection/Fall_PredDet_FPS_GP_25042018.txt");
+        print_falldata("/home/rajesh/catkin_ws/devel/lib/fall_detection/Fall_PredDet_FPS_GP_13062018.txt");
         std::cout<<"Enters the fall detection module"<<std::endl;
     }
 

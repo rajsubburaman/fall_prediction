@@ -131,7 +131,7 @@ catkin_package(
 # include_directories(include)
 
 include_directories( include /usr/local/MATLAB/R2015b/extern/include
-  ${catkin_INCLUDE_DIRS} ${RBDL_INCLUDE_DIR} ${EIGEN3_INCLUDE_DIR}    ${URDF_INCLUDE_DIRS}
+  ${catkin_INCLUDE_DIRS} ${RBDL_INCLUDE_DIR} ${EIGEN3_INCLUDE_DIR}  ${URDF_INCLUDE_DIRS}
 ${RBDL_CONFIG_DIR} ${RBDL_URDFReader_INCLUDE_DIR}
 )
 

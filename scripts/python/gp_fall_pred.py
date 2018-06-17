@@ -33,7 +33,7 @@ class gp_predictor():
         # Variables
         self.sel_fall = {'feature': '', 'scenario': [1]}
         self.feat_struct = {'cog': [0, 0, 0, 0], 'imu': [0.1, 0.5, 0.03, 0.21],
-                            'zmp': [0, 0], 'fps': [0, 0, 0, 0, 0, 0, 0, 0], 'opf': [0, 0]}
+                            'zmp': [0, 0], 'fps': [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], 'opf': [0, 0]}
         self.avg_rang_dat = {'cog': [[], []], 'imu': [[], []], 'zmp': [[], []], 'fps': [[], []], 'opf': [[], []]}
         self.sel_feat = []
         self.feat_keys = ['cog', 'imu', 'zmp', 'fps', 'opf']
@@ -55,7 +55,7 @@ class gp_predictor():
                 s = 'current probability ---'
                 print(s)
                 print(self.pred_prob[:, 1])
-                if self.pred_prob[:, 1] >= 0.55:
+                if self.pred_prob[:, 1] >= 0.85:
                    if len(self.prob_lst) < 10.0:
                       self.prob_lst.append(self.pred_prob[:, 1])
                    else:
@@ -65,7 +65,7 @@ class gp_predictor():
                    s = 'average probability ---'
                    print(s)
                    print(av_prob)
-                   if av_prob >= 0.55:
+                   if av_prob >= 0.85:
                       self.pred_res = 1
                    else:
                       self.pred_res = 0
@@ -112,6 +112,9 @@ class gp_predictor():
                #print(temp_feat)
                temp_avg_rang = np.array(self.avg_rang_dat[self.sel_fall['feature']])
                self.sel_feat = self.mean_normalize_features(temp_feat, temp_avg_rang)
+               s = 'avg range data:'
+               print(s)
+               print(temp_avg_rang)
 
 
     def mean_normalize_features(self, _feat, _avg_rang_feat):
@@ -121,15 +124,14 @@ class gp_predictor():
         for l in range(0, len(_feat)):
             _feat[l] = (_feat[l] - _avg_rang_feat[l, 0])/_avg_rang_feat[l, 1]
         _feat = _feat.reshape(1, -1)
-        temp = np.ndarray(shape=(1, 3), dtype=float, order='C')
-        temp[:, :1] = _feat[:, :1]
-        temp[:, 1:2] = _feat[:, 2:3]
-        temp[:, 2:3] = _feat[:, 6:7]
+        temp = np.ndarray(shape=(1, 12), dtype=float, order='C')
+        temp[:, :12] = _feat[:, :12]
+        #temp[:, 2:4] = _feat[:, 4:6]
+        #temp[:, 4:6] = _feat[:, 10:12]
         temp = temp.reshape(1, -1)
         s = 'mean normalized:'
         print(s)
         print(_feat)
-        #print(s)
         print(temp)
         return temp
 
@@ -138,12 +140,12 @@ class gp_predictor():
         self.sel_fall['scenario'] = req.scenario
 
         # Load the trained gp model
-        model_filename = 'gp_' + req.feature + '_scn' + str(req.scenario)
+        model_filename = 'gp_' + req.feature + '_scn_m' + str(req.scenario)
         print(model_filename)
         self.gp_model = pickle.load(open(self.filepath + model_filename, 'rb'))
         print(self.gp_model.kernel_)
         # Load the avg and range data for mean normalizing the incoming data
-        av_rang_matfile = 'mat_files/machine_learning/FPred_NTdata_6040_scn' + str(req.scenario) + '_02_av.mat'
+        av_rang_matfile = 'mat_files/machine_learning/FPred_NTdata_6040_scn' + str(req.scenario) + '_end_140618_av.mat'
         temp_lst = loadmat(self.filepath + av_rang_matfile)
         pfeat = 0
 

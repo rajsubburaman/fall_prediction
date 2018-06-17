@@ -51,7 +51,7 @@ sleep 2;
 echo "fall_detection node started !!!"
 (xterm -hold -e './gp_fall_pred.py')&
 sleep 2;
-(rosservice call /GP_FPred_server "$sel_feat" 1);
+(rosservice call /GP_FPred_server "$sel_feat" 2);
 echo "gp_fall_pred node started !!!"
 }
 
@@ -63,7 +63,7 @@ Nht=10;
 Nforce=8;
 inc_force="y";
 exit_gp="n";
-for i in $(seq 2 $Nht); do
+for i in $(seq 0 $Nht); do
   if [ "$i" -gt 0 ]; then
      delete_nodes;
      start_nodes;
