@@ -55,17 +55,17 @@ class gp_predictor():
                 s = 'current probability ---'
                 print(s)
                 print(self.pred_prob[:, 1])
-                if self.pred_prob[:, 1] >= 0.85:
-                   if len(self.prob_lst) < 10.0:
+                if self.pred_prob[:, 1] >= 0.75:
+                   if len(self.prob_lst) < 5.0:
                       self.prob_lst.append(self.pred_prob[:, 1])
                    else:
                       self.prob_lst[-1] = self.pred_prob[:, 1]
                    print(self.prob_lst)
-                   av_prob = (sum(self.prob_lst))/10.0
+                   av_prob = (sum(self.prob_lst))/5.0
                    s = 'average probability ---'
                    print(s)
                    print(av_prob)
-                   if av_prob >= 0.85:
+                   if av_prob >= 0.75:
                       self.pred_res = 1
                    else:
                       self.pred_res = 0
@@ -93,8 +93,6 @@ class gp_predictor():
         self.feat_struct['zmp'] = self.inst_fallData.zmp[:]
         self.feat_struct['fps'] = np.concatenate((self.inst_fallData.Lfeet_force[:],
                                                   self.inst_fallData.Rfeet_force[:],
-                                                  self.inst_fallData.Lfeet_conArea[:],
-                                                  self.inst_fallData.Rfeet_conArea[:],
                                                   self.inst_fallData.rob_conArea[:]), axis=0)
         self.feat_struct['opf'] = self.inst_fallData.OptF_max[:]
 
@@ -124,8 +122,8 @@ class gp_predictor():
         for l in range(0, len(_feat)):
             _feat[l] = (_feat[l] - _avg_rang_feat[l, 0])/_avg_rang_feat[l, 1]
         _feat = _feat.reshape(1, -1)
-        temp = np.ndarray(shape=(1, 12), dtype=float, order='C')
-        temp[:, :12] = _feat[:, :12]
+        temp = np.ndarray(shape=(1, 54), dtype=float, order='C')
+        temp[:, :54] = _feat[:, :54]
         #temp[:, 2:4] = _feat[:, 4:6]
         #temp[:, 4:6] = _feat[:, 10:12]
         temp = temp.reshape(1, -1)
@@ -145,7 +143,7 @@ class gp_predictor():
         self.gp_model = pickle.load(open(self.filepath + model_filename, 'rb'))
         print(self.gp_model.kernel_)
         # Load the avg and range data for mean normalizing the incoming data
-        av_rang_matfile = 'mat_files/machine_learning/FPred_NTdata_6040_scn' + str(req.scenario) + '_end_140618_av.mat'
+        av_rang_matfile = 'mat_files/machine_learning/FPred_NTdata_6040_scn' + str(req.scenario) + '_tempM_170618_av.mat'
         temp_lst = loadmat(self.filepath + av_rang_matfile)
         pfeat = 0
 
@@ -161,7 +159,7 @@ class gp_predictor():
             pfeat = nfeat
 
         self.predicting_flag = True
-
+        #self.pause_client()
         return 'Selected' + ' ' + self.sel_fall['feature'] + ' ' + 'feature and fall scenario' + ' ' + str(self.sel_fall['scenario'])
 
     def pause_client(self):

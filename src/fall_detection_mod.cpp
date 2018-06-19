@@ -879,6 +879,40 @@ double fall_detection_mod::normIndiv_ind(const VectorXd &pos_ind, const VectorXd
     return(norm_ind);
 }
 
+void fall_detection_mod::get_temp_feat(const VectorXd &filt_data, const unsigned int &nF,
+				       VectorXd &temp_feat)
+{
+   VectorXd temp1, temp2, temp3;
+   unsigned int temp_size = monitor_bwidth/3;
+   temp1.setZero(temp_size);
+   temp2.setZero(temp_size);
+   temp3.setZero(temp_size);
+   
+   temp1 = filt_data.segment(0,temp_size);
+   temp2 = filt_data.segment(temp_size,temp_size);
+   temp3 = filt_data.segment(temp_size*2,temp_size);
+   
+   if(nF==3)
+   {
+    temp_feat.setZero(3*3);   
+    temp_feat << temp1.maxCoeff(),temp1.minCoeff(),temp1.tail(temp_size).sum()/temp_size,
+                 temp2.maxCoeff(),temp2.minCoeff(),temp2.tail(temp_size).sum()/temp_size,
+                 temp3.maxCoeff(),temp3.minCoeff(),temp3.tail(temp_size).sum()/temp_size;
+   }
+   else if(nF==4)
+   {
+     temp_feat.setZero(4*3);   
+     temp_feat << temp1.maxCoeff(),temp1.minCoeff(),temp1.tail(temp_size).sum()/temp_size, sDeviation(temp1),
+                temp2.maxCoeff(),temp2.minCoeff(),temp2.tail(temp_size).sum()/temp_size, sDeviation(temp2),
+                temp3.maxCoeff(),temp3.minCoeff(),temp3.tail(temp_size).sum()/temp_size, sDeviation(temp3);
+   }
+   else
+   {
+     std::cout<<"The no. of features should be either 3 or 4!!!"<<std::endl;
+   }
+}
+
+
 // Filtering raw data using hampel and median filter (sliding window technique) --> Input is a vector of Vector3d
 void fall_detection_mod::filter_dataM(const std::vector<Vector3d> &_sen_data, const double &_h_w,
                                       const double &_m_w, MatrixXd &fdat_mat)
@@ -1880,39 +1914,47 @@ void fall_detection_mod::Filter_data()
         {
             rob_filtData.filt_CGpos.row(i) = rob_unfiltData.ufilt_CGpos[i];
         }
-        tempMax = rob_filtData.filt_CGpos.colwise().maxCoeff();
-        tempMin = rob_filtData.filt_CGpos.colwise().minCoeff();
-
+        
         // Filtered position data for GP
         fallData.position.clear();
-        for(unsigned int j=0; j<2; j++)
-        {
-            if(std::abs(tempMax(j))>std::abs(tempMin(j)))
-                fallData.position.push_back(tempMax(j));
-            else
-                fallData.position.push_back(tempMin(j));
-        }
-        tempMin.setZero(3);
-        tempMax.setZero(3);
+        VectorXd tempV, _temp_feat;
+	unsigned int _nF = 3;
+	for(unsigned int k=0; k<2; k++)
+	{
+	  _temp_feat.setZero(_nF*3);
+	  tempV.setZero(rob_filtData.filt_CGpos.rows());
+	  tempV = rob_filtData.filt_CGpos.col(k);
+	  get_temp_feat(tempV,_nF,_temp_feat);
+	  
+	  for(unsigned int j=0; j<_temp_feat.size(); j++)
+          {
+             fallData.position.push_back(_temp_feat(j));
+          }
+	}
+        
+        
+       
 
         std::cout<<"CG velocity --------"<<std::endl;
 
         filter_dataM(rob_unfiltData.ufilt_CGvel,h_frate_ac,h_frate_ac,rob_filtData.filt_CGvel);
-        tempMax = rob_filtData.filt_CGvel.colwise().maxCoeff();
-        tempMin = rob_filtData.filt_CGvel.colwise().minCoeff();
-
+        
         // Filtered velocity data for GP
         fallData.velocity.clear();
-        for(unsigned int j=0; j<2; j++)
-        {
-            if(std::abs(tempMax(j))>std::abs(tempMin(j)))
-                fallData.velocity.push_back(tempMax(j));
-            else
-                fallData.velocity.push_back(tempMin(j));
-        }
-        tempMin.setZero(3);
-        tempMax.setZero(3);
-
+	for(unsigned int k=0; k<2; k++)
+	{
+	  _temp_feat.setZero(_nF*3);
+	  tempV.setZero(rob_filtData.filt_CGvel.rows());
+	  tempV = rob_filtData.filt_CGvel.col(k);
+	  get_temp_feat(tempV,_nF,_temp_feat);
+	  for(unsigned int j=0; j<_temp_feat.size(); j++)
+          {           
+             fallData.velocity.push_back(_temp_feat(j));
+          }
+	}
+        
+        
+        
         Vector4d vec_angle;
         motion_vec(vec_angle);
 
@@ -1927,66 +1969,67 @@ void fall_detection_mod::Filter_data()
         h_t = 0.0;
         filter_dataM(rob_unfiltData.ufilt_ZMP,h_frate_zmp,m_frate_zmp,rob_filtData.filt_ZMP);
         h_t = 1.0;
-        /*std::cout<<"filtered data: "<<std::endl;
-        std::cout<<rob_filtData.filt_ZMP<<std::endl;*/
-        tempMax = rob_filtData.filt_ZMP.colwise().maxCoeff();
-        tempMin = rob_filtData.filt_ZMP.colwise().minCoeff();
-        std::cout<<"Max: "<<tempMax.transpose()<<std::endl;
-        std::cout<<"Min: "<<tempMin.transpose()<<std::endl;
+
         fallData.zmp.clear();
-        for(unsigned int j=0; j<2; j++)
-        {
-            if(std::abs(tempMax(j))>std::abs(tempMin(j)))
-                fallData.zmp.push_back(tempMax(j));
-            else
-                fallData.zmp.push_back(tempMin(j));
-        }
-        tempMin.setZero(3);
-        tempMax.setZero(3);
+	for(unsigned int k=0; k<2; k++)
+	{
+	  _temp_feat.setZero(_nF*3);
+	  tempV.setZero(rob_filtData.filt_ZMP.rows());
+	  tempV = rob_filtData.filt_ZMP.col(k);
+	  get_temp_feat(tempV,_nF,_temp_feat);
+	  for(unsigned int j=0; j<_temp_feat.size(); j++)
+          {            
+             fallData.zmp.push_back(_temp_feat(j));
+          }
+	}
+        
+       
         /*------------------------------------ IMU Data Filtering -------------------------------------------*/
         std::cout<<"/********** Filtering IMU **********/"<<std::endl;
         std::cout<<"IMU orient --------"<<std::endl;
-
-        //filter_dataM(rob_unfiltData.ufilt_IMUorient,3,3,rob_filtData.filt_IMUorient);
+       
         rob_filtData.filt_IMUorient = MatrixXd::Zero(monitor_bwidth,3);
         for(unsigned int i=0; i<rob_unfiltData.ufilt_IMUorient.size();i++)
         {
             rob_filtData.filt_IMUorient.row(i) = rob_unfiltData.ufilt_IMUorient[i];
         }
-        tempMax = rob_filtData.filt_IMUorient.colwise().maxCoeff();
-        tempMin = rob_filtData.filt_IMUorient.colwise().minCoeff();
+        
 
         fallData.orientation.clear();
-        for(unsigned int j=0; j<2; j++)
-        {
-            if(std::abs(tempMax(j))>std::abs(tempMin(j)))
-                fallData.orientation.push_back(tempMax(j));
-            else
-                fallData.orientation.push_back(tempMin(j));
-        }
-        tempMin.setZero(3);
-        tempMax.setZero(3);
-
+	for(unsigned int k=0; k<2; k++)
+	{
+	  _temp_feat.setZero(_nF*3);
+	  tempV.setZero(rob_filtData.filt_IMUorient.rows());
+	  tempV = rob_filtData.filt_IMUorient.col(k);
+	  get_temp_feat(tempV,_nF,_temp_feat);
+	  for(unsigned int j=0; j<_temp_feat.size(); j++)
+          {            
+            fallData.orientation.push_back(_temp_feat(j));
+          }        
+	}
+        
         std::cout<<"IMU angular velocity --------"<<std::endl;
         filter_dataM(rob_unfiltData.ufilt_IMUangvel,h_frate_ac,h_frate_ac,rob_filtData.filt_IMUangvel);
-        tempMax = rob_filtData.filt_IMUangvel.colwise().maxCoeff();
-        tempMin = rob_filtData.filt_IMUangvel.colwise().minCoeff();
+        
         fallData.angular_vel.clear();
-        for(unsigned int j=0; j<2; j++)
-        {
-            if(std::abs(tempMax(j))>std::abs(tempMin(j)))
-                fallData.angular_vel.push_back(tempMax(j));
-            else
-                fallData.angular_vel.push_back(tempMin(j));
-        }
-        tempMin.setZero(3);
-        tempMax.setZero(3);
-
+	for(unsigned int k=0; k<2; k++)
+	{
+	  _temp_feat.setZero(_nF*3);
+	  tempV.setZero(rob_filtData.filt_IMUangvel.rows());
+	  tempV = rob_filtData.filt_IMUangvel.col(k);
+	  get_temp_feat(tempV,_nF,_temp_feat);
+	  for(unsigned int j=0; j<_temp_feat.size(); j++)
+          {
+            fallData.angular_vel.push_back(_temp_feat(j));
+          }
+	}
+        
+        
         /*----------------------------- Left Feet Contact sensor Data Filtering ----------------------------*/
         std::cout<<"/********** Filtering LFT Force **********/"<<std::endl;
 
         VectorXd lft_force_grad, rft_force_grad;
-        VectorXd ft_temp;
+        VectorXd Lft_temp, Rft_temp;
         double con_dat_size = con_datSize;
         double temp_d, temp_d2;
         lft_force_grad.resize(rob_filtData.filt_lft_Force.rows());
@@ -1998,38 +2041,38 @@ void fall_detection_mod::Filter_data()
         MatrixXd fz_temp;
         fz_temp = MatrixXd::Zero(rob_unfiltData.ufilt_lft_Force.size(),3);
         std::cout<<"Unfiltered force: "<<std::endl;
-        for(unsigned int k=0;k<50;k++)
+        for(unsigned int k=0;k<monitor_bwidth;k++)
         {
             fz_temp.row(k)=rob_unfiltData.ufilt_lft_Force[k];
         }
         filter_dataM(rob_unfiltData.ufilt_lft_Force,21,21,rob_filtData.filt_lft_Force);
         std::cout<<"Lft force (max): "<<std::endl;
-        ft_temp = rob_filtData.filt_lft_Force.col(2);
-        ft_temp = ft_temp.cwiseAbs();
+        Lft_temp = rob_filtData.filt_lft_Force.col(2);
+        Lft_temp = Lft_temp.cwiseAbs();
+	
+	_nF = 4;
         fallData.Lfeet_force.clear();
-        //if(std::abs(ft_temp.maxCoeff())>std::abs(ft_temp.minCoeff()))
-        //    fallData.Lfeet_force.push_back(ft_temp.maxCoeff());
-        //else
-        //    fallData.Lfeet_force.push_back(ft_temp.minCoeff());
-        fallData.Lfeet_force.push_back(ft_temp.tail(50).sum()/50.0);
-        fallData.Lfeet_force.push_back(senData_filt->median(ft_temp.tail(50)));
+         _temp_feat.setZero(_nF*3);
+	  get_temp_feat(Lft_temp,_nF,_temp_feat);
+	for(unsigned int j=0; j<_temp_feat.size(); j++)
+        {
+          fallData.Lfeet_force.push_back(_temp_feat(j));
+        }
+        
 
-        //lft_force_grad = gradient(rob_filtData.filt_lft_Force.col(2));
-        lft_force_grad = gradient(ft_temp);
-        //temp_d = sDeviation(lft_force_grad);
-        //if(std::abs(lft_force_grad.maxCoeff())>std::abs(lft_force_grad.minCoeff()))
-        //  fallData.Lfeet_force.push_back(lft_force_grad.maxCoeff());
-        //else
-        //    fallData.Lfeet_force.push_back(lft_force_grad.minCoeff());
-        fallData.Lfeet_force.push_back(lft_force_grad.tail(50).sum()/50.0);
-        fallData.Lfeet_force.push_back(senData_filt->median(lft_force_grad.tail(50)));
-        fallData.Lfeet_force[2] = fallData.Lfeet_force[0]*fallData.Lfeet_force[2];
-        fallData.Lfeet_force[3] = fallData.Lfeet_force[1]*fallData.Lfeet_force[3];
+        
+        lft_force_grad = gradient(Lft_temp);
+	_nF = 3;
+	_temp_feat.setZero(_nF*3);
+	  get_temp_feat(lft_force_grad,_nF,_temp_feat);
+	for(unsigned int j=0; j<_temp_feat.size(); j++)
+        {
+          fallData.Lfeet_force.push_back(_temp_feat(j));
+        }       
 
         filter_dataV(rob_unfiltData.ufilt_lft_conArea,h_frate_ac,h_frate_ac,rob_filtData.filt_lft_conArea);
-        //temp_d2 = sDeviation(rob_filtData.filt_lft_conArea.tail(con_dat_size));
         rob_filtData.filt_lft_conArea = VectorXd::Zero(rob_unfiltData.ufilt_lft_conArea.size());
-        for(unsigned int k=0;k<50;k++)
+        for(unsigned int k=0;k<monitor_bwidth;k++)
         {
             rob_filtData.filt_lft_conArea(k) = rob_unfiltData.ufilt_lft_conArea[k];
         }
@@ -2042,35 +2085,35 @@ void fall_detection_mod::Filter_data()
 
         /*----------------------------- Right Feet Contact sensor Data Filtering ----------------------------*/
         std::cout<<"/********** Filtering RFT Force **********/"<<std::endl;
-        filter_dataM(rob_unfiltData.ufilt_rft_Force,21,21,rob_filtData.filt_rft_Force);
-        std::cout<<"rob_filt force:"<<std::endl;
-        std::cout<<rob_filtData.filt_rft_Force<<std::endl;
-        ft_temp = rob_filtData.filt_rft_Force.col(2);
-        ft_temp = ft_temp.cwiseAbs();
-        fallData.Rfeet_force.clear();
-        //if(std::abs(ft_temp.maxCoeff())>std::abs(ft_temp.minCoeff()))
-        //    fallData.Rfeet_force.push_back(ft_temp.maxCoeff());
-        //else
-        //    fallData.Rfeet_force.push_back(ft_temp.minCoeff());
-        fallData.Rfeet_force.push_back(ft_temp.tail(50).sum()/50.0);
-        fallData.Rfeet_force.push_back(senData_filt->median(ft_temp.tail(50)));
+        filter_dataM(rob_unfiltData.ufilt_rft_Force,21,21,rob_filtData.filt_rft_Force);        
+        Rft_temp = rob_filtData.filt_rft_Force.col(2);
+        Rft_temp = Rft_temp.cwiseAbs();
+        
+	_nF = 4;
+	fallData.Rfeet_force.clear();	
+         _temp_feat.setZero(_nF*3);
+	  get_temp_feat(Rft_temp,_nF,_temp_feat);	  
+	for(unsigned int j=0; j<_temp_feat.size(); j++)
+        {
+          fallData.Rfeet_force.push_back(_temp_feat(j));
+        }
+        
 
         //rft_force_grad = gradient(rob_filtData.filt_rft_Force.col(2));
-        rft_force_grad = gradient(ft_temp);
-        //if(std::abs(rft_force_grad.maxCoeff())>std::abs(rft_force_grad.minCoeff()))
-        //    fallData.Rfeet_force.push_back(rft_force_grad.maxCoeff());
-        //else
-        //    fallData.Rfeet_force.push_back(rft_force_grad.minCoeff());
-        //temp_d = sDeviation(rft_force_grad);
-        fallData.Rfeet_force.push_back(rft_force_grad.tail(50).sum()/50.0);
-        fallData.Rfeet_force.push_back(senData_filt->median(rft_force_grad.tail(50)));
-        fallData.Rfeet_force[2] = fallData.Rfeet_force[0]*fallData.Rfeet_force[2];
-        fallData.Rfeet_force[3] = fallData.Rfeet_force[1]*fallData.Rfeet_force[3];
+        rft_force_grad = gradient(Rft_temp);
+        _nF = 3;
+	_temp_feat.setZero(_nF*3);
+	  get_temp_feat(rft_force_grad,_nF,_temp_feat);
+	for(unsigned int j=0; j<_temp_feat.size(); j++)
+        {
+          fallData.Rfeet_force.push_back(_temp_feat(j));
+        }     
+        
 
 
         filter_dataV(rob_unfiltData.ufilt_rft_conArea,h_frate_ac,h_frate_ac,rob_filtData.filt_rft_conArea);
         rob_filtData.filt_rft_conArea = VectorXd::Zero(rob_unfiltData.ufilt_rft_conArea.size());
-        for(unsigned int k=0;k<50;k++)
+        for(unsigned int k=0;k<monitor_bwidth;k++)
         {
             rob_filtData.filt_rft_conArea(k) = rob_unfiltData.ufilt_rft_conArea[k];
         }
@@ -2079,18 +2122,24 @@ void fall_detection_mod::Filter_data()
         fallData.Rfeet_conArea.push_back(meanA);
 
         VectorXd rob_footArea = VectorXd::Zero(rob_ftArea.size());
+	VectorXd tot_force;
+	tot_force = VectorXd::Zero(Lft_temp.size());
+	tot_force = Lft_temp + Rft_temp;
         for(unsigned int i=0; i<rob_ftArea.size(); i++)
         {
-            rob_footArea(i) = rob_ftArea[i];
+	    rob_footArea(i) = tot_force[i]/rob_ftArea[i];
         }
         std::cout<<"robot con area: "<<rob_footArea.transpose()<<std::endl;
-        double mean_robA = rob_footArea.tail(con_dat_size).sum()/con_dat_size;
-        temp_d2 = sDeviation(rob_footArea.tail(con_dat_size));
+       
+	_nF = 4;
+	fallData.rob_conArea.clear();	
+         _temp_feat.setZero(_nF*3);
+	  get_temp_feat(rob_footArea,_nF,_temp_feat);
+	for(unsigned int j=0; j<_temp_feat.size(); j++)
+        {	 
+          fallData.rob_conArea.push_back(_temp_feat(j));
+        }
 
-        double tot_force = fallData.Lfeet_force[0] + fallData.Rfeet_force[0];
-        fallData.rob_conArea.clear();
-        fallData.rob_conArea.push_back(tot_force*mean_robA);
-        fallData.rob_conArea.push_back(tot_force*temp_d2);
         /*------------------------------------------------ Capture Point -----------------------------------*/
         //std::cout<<"/********** Capture Point **********/"<<std::endl;
         /*capture_point();
@@ -2112,19 +2161,23 @@ void fall_detection_mod::Filter_data()
         {
             rob_filtData.filt_opt_flow(i) = rob_unfiltData.ufilt_opt_flow[i];
         }
-        temp_d = rob_filtData.filt_opt_flow.maxCoeff();
+        
         fallData.OptF_max.clear();
-        if(std::abs(rob_filtData.filt_opt_flow.maxCoeff())>std::abs(rob_filtData.filt_opt_flow.minCoeff()))
-            fallData.OptF_max.push_back(rob_filtData.filt_opt_flow.maxCoeff());
-        else
-            fallData.OptF_max.push_back(rob_filtData.filt_opt_flow.minCoeff());
-
-        VectorXd opt_flow_grad;
+        _nF = 4;
+	_temp_feat.setZero(_nF*3);
+	get_temp_feat(rob_filtData.filt_opt_flow,_nF,_temp_feat);
+	
+	for(unsigned int j=0; j<_temp_feat.size(); j++)
+        {
+          fallData.OptF_max.push_back(_temp_feat(j));
+        }
+        
+        /*VectorXd opt_flow_grad;
         opt_flow_grad.resize(rob_filtData.filt_opt_flow.size());
         opt_flow_grad.setZero(rob_filtData.filt_opt_flow.size());
         opt_flow_grad = gradient(rob_filtData.filt_opt_flow);
         temp_d = sDeviation(opt_flow_grad);
-        fallData.OptF_max.push_back(temp_d);
+        fallData.OptF_max.push_back(temp_d);*/
 
         fallData.MaxInd.clear();
         fallData.MinInd.clear();

@@ -115,7 +115,7 @@ int main(int argc, char **argv)
             fall_mod->OptFlow_image();
             if(fall_mod->fall_predict==0)
             {
-                //fall_mod->Filter_data();
+                fall_mod->Filter_data();
             }
             fall_mod->Publish_data();
             fall_mod->Retract_force();

@@ -301,6 +301,9 @@ public:
 
       double normIndiv_ind(const VectorXd &pos_ind,
                            const VectorXd &neg_ind);
+            
+      void get_temp_feat(const VectorXd &filt_data, const unsigned int &nF,
+	                 VectorXd &temp_feat);
 
       void filter_dataM(const std::vector<Vector3d> &_sen_data,
                         const double &_h_w,
