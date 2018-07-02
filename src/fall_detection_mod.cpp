@@ -109,8 +109,8 @@ void fall_detection_mod::init_Param()
     sen_jnt.position.reserve(Jnt_size);
     sen_jnt.velocity.reserve(Jnt_size);
 
-    h_frate = 5; h_frate_ac = 5; h_frate_zmp = 41; Pfrate = 5; h_frate_of = 11;
-    m_frate = 5; m_frate_zmp = 41; m_frate_of = 11;
+    h_frate = 5; h_frate_ac = 5; h_frate_zmp = 11; Pfrate = 5; h_frate_of = 11;
+    m_frate = 5; m_frate_zmp = 11; m_frate_of = 11;
 
     cg_wt = ini_vec[2];
     zmp_wt = ini_vec[3];
@@ -882,36 +882,65 @@ double fall_detection_mod::normIndiv_ind(const VectorXd &pos_ind, const VectorXd
 void fall_detection_mod::get_temp_feat(const VectorXd &filt_data, const unsigned int &nF,
 				       VectorXd &temp_feat)
 {
-   VectorXd temp1, temp2, temp3;
+   VectorXd temp1, temp2, temp3, temp_dat;
    unsigned int temp_size = monitor_bwidth/3;
    temp1.setZero(temp_size);
    temp2.setZero(temp_size);
    temp3.setZero(temp_size);
+   temp_dat.setZero(temp_size);
    
    temp1 = filt_data.segment(0,temp_size);
    temp2 = filt_data.segment(temp_size,temp_size);
    temp3 = filt_data.segment(temp_size*2,temp_size);
-   
-   if(nF==3)
+   if(nF==1)
    {
-    temp_feat.setZero(3*3);   
+    double int_data1, int_data2, int_data3;
+    for(unsigned int k=0; k<3; k++)
+    {
+      if(k==0)
+      {
+	if(std::abs(temp1.maxCoeff())>std::abs(temp1.minCoeff()))
+          int_data1 = temp1.maxCoeff();
+        else
+          int_data1 = temp1.minCoeff();
+      }
+      else if(k==1)
+      {
+	if(std::abs(temp2.maxCoeff())>std::abs(temp2.minCoeff()))
+          int_data2 = temp2.maxCoeff();
+        else
+          int_data2 = temp2.minCoeff();
+      }      
+      else
+      {
+	if(std::abs(temp3.maxCoeff())>std::abs(temp3.minCoeff()))
+          int_data3 = temp3.maxCoeff();
+        else
+          int_data3 = temp3.minCoeff();     
+      }	
+    }
+    temp_feat.setZero(nF*3);
+    temp_feat << int_data1, int_data2, int_data3;    
+   }
+   else if(nF==3)
+   {
+    temp_feat.setZero(nF*3);   
     temp_feat << temp1.maxCoeff(),temp1.minCoeff(),temp1.tail(temp_size).sum()/temp_size,
                  temp2.maxCoeff(),temp2.minCoeff(),temp2.tail(temp_size).sum()/temp_size,
                  temp3.maxCoeff(),temp3.minCoeff(),temp3.tail(temp_size).sum()/temp_size;
    }
    else if(nF==4)
    {
-     temp_feat.setZero(4*3);   
+     temp_feat.setZero(nF*3);   
      temp_feat << temp1.maxCoeff(),temp1.minCoeff(),temp1.tail(temp_size).sum()/temp_size, sDeviation(temp1),
-                temp2.maxCoeff(),temp2.minCoeff(),temp2.tail(temp_size).sum()/temp_size, sDeviation(temp2),
-                temp3.maxCoeff(),temp3.minCoeff(),temp3.tail(temp_size).sum()/temp_size, sDeviation(temp3);
+                  temp2.maxCoeff(),temp2.minCoeff(),temp2.tail(temp_size).sum()/temp_size, sDeviation(temp2),
+                  temp3.maxCoeff(),temp3.minCoeff(),temp3.tail(temp_size).sum()/temp_size, sDeviation(temp3);
    }
    else
    {
-     std::cout<<"The no. of features should be either 3 or 4!!!"<<std::endl;
+     std::cout<<"The no. of features should be either 2 or 3 or 4 !!!"<<std::endl;
    }
 }
-
 
 // Filtering raw data using hampel and median filter (sliding window technique) --> Input is a vector of Vector3d
 void fall_detection_mod::filter_dataM(const std::vector<Vector3d> &_sen_data, const double &_h_w,
@@ -1918,7 +1947,7 @@ void fall_detection_mod::Filter_data()
         // Filtered position data for GP
         fallData.position.clear();
         VectorXd tempV, _temp_feat;
-	unsigned int _nF = 3;
+	unsigned int _nF = 1;
 	for(unsigned int k=0; k<2; k++)
 	{
 	  _temp_feat.setZero(_nF*3);
@@ -1940,6 +1969,7 @@ void fall_detection_mod::Filter_data()
         filter_dataM(rob_unfiltData.ufilt_CGvel,h_frate_ac,h_frate_ac,rob_filtData.filt_CGvel);
         
         // Filtered velocity data for GP
+	_nF = 1;
         fallData.velocity.clear();
 	for(unsigned int k=0; k<2; k++)
 	{
@@ -1952,8 +1982,6 @@ void fall_detection_mod::Filter_data()
              fallData.velocity.push_back(_temp_feat(j));
           }
 	}
-        
-        
         
         Vector4d vec_angle;
         motion_vec(vec_angle);
@@ -1969,7 +1997,8 @@ void fall_detection_mod::Filter_data()
         h_t = 0.0;
         filter_dataM(rob_unfiltData.ufilt_ZMP,h_frate_zmp,m_frate_zmp,rob_filtData.filt_ZMP);
         h_t = 1.0;
-
+         
+	_nF = 3;
         fallData.zmp.clear();
 	for(unsigned int k=0; k<2; k++)
 	{
@@ -2273,7 +2302,7 @@ void fall_detection_mod::Publish_data()
             std::cout<<"Total impulse applied: "<<impulse<<std::endl;
             impulse = 0.0;
         }
-        print_falldata("/home/rajesh/catkin_ws/devel/lib/fall_detection/GP_Prediction/Fall_PredDet_FPS_GP_13062018.txt");
+        print_falldata("/home/rajesh/catkin_ws/devel/lib/fall_detection/GP_Prediction/Fall_PredDet_ZMP_GP_02072018.txt");
         std::cout<<"Enters the fall detection module"<<std::endl;
     }
 
@@ -2284,7 +2313,7 @@ void fall_detection_mod::Publish_data()
 
         std::cout<<"Simulation paused (fall detection failure) !!!"<<std::endl;
 
-        print_falldata("/home/rajesh/catkin_ws/devel/lib/fall_detection/Fall_PredDet_FPS_GP_13062018.txt");
+        print_falldata("/home/rajesh/catkin_ws/devel/lib/fall_detection/Fall_PredDet_ZMP_GP_02072018.txt");
         std::cout<<"Enters the fall detection module"<<std::endl;
     }
 
