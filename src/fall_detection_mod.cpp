@@ -134,12 +134,12 @@ void fall_detection_mod::init_Param()
     thres_mat = MatrixXd::Zero(30,4);
     footThres = MatrixXd::Zero(8,2);
 
-    std::string temp_chain[] = {"LHipLat","LHipYaw","LHipSag","LKneeSag","LAnkSag","LAnkLat",
-                                "RHipLat","RHipYaw","RHipSag","RKneeSag","RAnkSag","RAnkLat",
-                                "WaistLat","WaistSag","WaistYaw","LShSag","LShLat","LShYaw",
-                                "LElbj","LForearmPlate","LWrj1","LWrj2","NeckYawj","NeckPitchj",
-                                "RShSag","RShLat","RShYaw","RElbj","RForearmPlate","RWrj1","RWrj2"};
-    for(unsigned int i=0; i<31; i++)
+    std::string temp_chain[] = {"LHipLat","LHipSag","LHipYaw","LKneePitch","LAnklePitch","LAnkleRoll",
+                                "RHipLat","RHipSag","RHipYaw","RKneePitch","RAnklePitch","RAnkleRoll",
+                                "WaistLat","WaistYaw","LShSag","LShLat","LShYaw","LElbj","LForearmPlate",
+				"LWrj1","LWrj2","RShSag","RShLat","RShYaw","RElbj","RForearmPlate",
+				"RWrj1","RWrj2","head_roll"};
+    for(unsigned int i=0; i<29; i++)
     {
         rob_chain[i] = temp_chain[i];
     }
@@ -159,7 +159,7 @@ void fall_detection_mod::init_Param()
 // ROS Subscribers initialization
 void fall_detection_mod::init_Subs()
 {
-    sub1 = n.subscribe("bigman/state", 1, &fall_detection_mod::robot_state_Callback, this);
+    sub1 = n.subscribe("cogimon/state", 1, &fall_detection_mod::robot_state_Callback, this);
     //sub8 = n.subscribe("xyz_translator/joint_states",1, &fall_detection_mod::Trans_Platform_Callback, this);
     sub2 = n.subscribe("pushstruct/sensor/bumper/Link2_bumper", 1, &fall_detection_mod::PF_callback, this);
 
@@ -169,7 +169,7 @@ void fall_detection_mod::init_Subs()
 // ROS Publishers initialization
 void fall_detection_mod::init_Pubs()
 {
-    pub1 = n.advertise<fall_detection::fallState>("bigman/fall_data",1);
+    pub1 = n.advertise<fall_detection::fallState>("cogimon/fall_data",1);
     pub2 = n.advertise<std_msgs::Float64>("pushstruct/joint1_position_controller/command",1);
     pub3 = n.advertise<std_msgs::Float64>("pushstruct/joint2_position_controller/command",1);
     rviz_pub = n.advertise<custom_msg::RvizMarkersSep>("bigman/rviz_data",1);
@@ -205,11 +205,10 @@ void fall_detection_mod::init_Pubs()
     rleg_6 = n.advertise<std_msgs::Float64>("bigman/RAnkLat_position_controller/command",1);
 
     torso_1 = n.advertise<std_msgs::Float64>("bigman/WaistLat_position_controller/command",1);
-    torso_2 = n.advertise<std_msgs::Float64>("bigman/WaistSag_position_controller/command",1);
     torso_3 = n.advertise<std_msgs::Float64>("bigman/WaistYaw_position_controller/command",1);
+    
+    neck_1 = n.advertise<std_msgs::Float64>("cogimon/head_roll_position_controller/command",1);
 
-    neck_1 = n.advertise<std_msgs::Float64>("bigman/NeckYawj_position_controller/command",1);
-    neck_2 = n.advertise<std_msgs::Float64>("bigman/NeckPitchj_position_controller/command",1);
 }
 
 // ROS Service initialization
@@ -2207,7 +2206,7 @@ void fall_detection_mod::Publish_data()
         {
             fall_predict = 1;
             cfall_server();
-            pause_Sim.call(srv);
+            //pause_Sim.call(srv);
             std::cout<<"Simulation paused (fall prediction) !!!"<<std::endl;
             std::cout<<"Disturbance direction: "<<dist_dir<<std::endl;
             Pforce_mag.push_back(Pf_mag);
