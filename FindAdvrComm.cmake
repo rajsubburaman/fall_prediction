@@ -1,0 +1,24 @@
+# Searches for ADVR custom messages and services files.
+#
+# Sets the variables
+#   ADVR_CUSTOM_MSG_DIR
+
+SET (ADVR_CUSTOM_FOUND FALSE)
+
+FIND_PATH(ADVR_CUSTOM_MSG_INCLUDE_DIR fall_custom_comm
+          HINTS
+          $ENV{HOME}/advr-superbuild/build/external/fall_custom_comm/devel/include
+        )
+
+IF (NOT ADVR_CUSTOM_MSG_INCLUDE_DIR)
+	MESSAGE (ERROR "Could not find ADVR_CUSTOM_MSG_INCLUDE_DIR")
+ENDIF (NOT ADVR_CUSTOM_MSG_INCLUDE_DIR)
+
+IF (ADVR_CUSTOM_MSG_INCLUDE_DIR)
+   SET (ADVR_CUSTOM_FOUND TRUE)
+   MESSAGE(STATUS "Found ADVR_CUSTOM_MSG: ${ADVR_CUSTOM_MSG_INCLUDE_DIR}")
+ENDIF (ADVR_CUSTOM_MSG_INCLUDE_DIR)
+
+MARK_AS_ADVANCED (
+       ADVR_CUSTOM_MSG_INCLUDE_DIR
+       )

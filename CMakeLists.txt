@@ -22,6 +22,7 @@ find_package(RBDL COMPONENTS URDFReader REQUIRED)
 find_package(Eigen3 REQUIRED)
 find_package(URDF REQUIRED)
 find_package(OpenCV REQUIRED)
+find_package(AdvrComm REQUIRED)
 #find_package(orocos_kdl)
 ## System dependencies are found with CMake's conventions
 # find_package(Boost REQUIRED COMPONENTS system)
@@ -130,7 +131,7 @@ catkin_package(
 
 include_directories( include /usr/local/MATLAB/R2015b/extern/include
   ${catkin_INCLUDE_DIRS} ${RBDL_INCLUDE_DIR} ${EIGEN3_INCLUDE_DIR}    ${URDF_INCLUDE_DIRS}
-${RBDL_CONFIG_DIR} ${RBDL_URDFReader_INCLUDE_DIR}
+${RBDL_CONFIG_DIR} ${RBDL_URDFReader_INCLUDE_DIR} ${ADVR_CUSTOM_MSG_INCLUDE_DIR}
 )
 
 add_executable(fall_detection_node src/fall_detection_node.cpp src/fall_detection_mod.cpp src/Robot_Model.cpp src/dataFilter.cpp src/KalmanFilter.cpp)

@@ -70,7 +70,7 @@ int main(int argc, char **argv)
    */
 
 
-    if (!Addons::URDFReadFromFile ("/home/rajesh/catkin_ws/src/fall_detection/bigman.urdf", _model, false))
+    if (!Addons::URDFReadFromFile ("/home/user/catkin_ws/src/fall_detection/bigman.urdf", _model, false))
     {
         std::cerr << "Error loading model ./bigman.urdf" << std::endl;
         abort();

@@ -51,8 +51,8 @@
 #include <fall_detection/fallState.h>
 #include <fall_detection/RvizMarkers.h>
 #include <fall_detection/MultiArray.h>
-#include <custom_msg/RvizMarkersSep.h>
-#include <custom_msg/robot_state.h>
+#include <fall_custom_comm/RvizMarkersSep.h>
+#include <fall_custom_comm/robot_state.h>
 #include <custom_srvs/InitCtrlFall.h>
 
 using namespace RigidBodyDynamics;
@@ -219,8 +219,8 @@ private:
                max_thres4, min_thres4;
     fall_detection::fallState fallData;
     fall_detection::RvizMarkers rvizData;
-    custom_msg::RvizMarkersSep rvizD;
-    custom_msg::robot_state robState;
+    fall_custom_comm::RvizMarkersSep rvizD;
+    fall_custom_comm::robot_state robState;
 
 public:
 
@@ -347,7 +347,7 @@ public:
                             const double &Ag_lmt,
                             const double &Am);
 
-      void robot_state_Callback(const custom_msg::robot_state &msg_rob_state);
+      void robot_state_Callback(const fall_custom_comm::robot_state &msg_rob_state);
       void Trans_Platform_Callback(const sensor_msgs::JointState &msg_APjnt);
 
       bool Push(fall_detection::PushStructCmd::Request &req,

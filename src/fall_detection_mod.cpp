@@ -81,7 +81,7 @@ void fall_detection_mod::init_Param()
     t1 = 0;
     push_rob = false;
     dataCount = 0;
-    get_iniParam("/home/rajesh/catkin_ws/src/fall_detection/include/config/fpred_params.txt");
+    get_iniParam("/home/user/catkin_ws/src/fall_detection/include/config/fpred_params.txt");
     rcount = monitor_bwidth-1;
     tol = 0.01;
     m_w = 51.0; h_w = 21.0; h_t = 1.0;
@@ -150,8 +150,8 @@ void fall_detection_mod::init_Param()
     fp_kalman_filt->construct_sysDynMat();
     double ini_val = 10000000.0;
     fp_kalman_filt->initialize_covMat(ini_val);
-    fp_kalman_filt->construct_procNoiseMat("/home/rajesh/catkin_ws/src/fall_detection/src/fp_noise_param_orig.txt");
-    fp_kalman_filt->construct_measNoiseMat("/home/rajesh/catkin_ws/src/fall_detection/src/sen3_noise_param_4v_orig.txt");
+    fp_kalman_filt->construct_procNoiseMat("/home/user/catkin_ws/src/fall_detection/src/fp_noise_param_orig.txt");
+    fp_kalman_filt->construct_measNoiseMat("/home/user/catkin_ws/src/fall_detection/src/sen3_noise_param_4v_orig.txt");
 
     std::cout<<"Parameter initialization successful !!!"<<std::endl;
 }
@@ -172,7 +172,7 @@ void fall_detection_mod::init_Pubs()
     pub1 = n.advertise<fall_detection::fallState>("cogimon/fall_data",1);
     pub2 = n.advertise<std_msgs::Float64>("pushstruct/joint1_position_controller/command",1);
     pub3 = n.advertise<std_msgs::Float64>("pushstruct/joint2_position_controller/command",1);
-    rviz_pub = n.advertise<custom_msg::RvizMarkersSep>("bigman/rviz_data",1);
+    rviz_pub = n.advertise<fall_custom_comm::RvizMarkersSep>("bigman/rviz_data",1);
 
     larm_1 = n.advertise<std_msgs::Float64>("bigman/LShSag_position_controller/command",1);
     larm_2 = n.advertise<std_msgs::Float64>("bigman/LShLat_position_controller/command",1);
@@ -239,7 +239,7 @@ void fall_detection_mod::set_thresholds()
     std::string full_name;
     const char *c;
     std::string thres_type[] = {"max","min"};
-    std::string p_name = "/home/rajesh/catkin_ws/src/fall_detection/src/";
+    std::string p_name = "/home/user/catkin_ws/src/fall_detection/src/";
     std::string max_fname[] = {"max_Tlimit_101116S1.txt","max_Tlimit_101116S2.txt","max_Tlimit_101116S3.txt","max_Tlimit_101116S4.txt"};
     std::string min_fname[] = {"min_Tlimit_101116S1.txt","min_Tlimit_101116S2.txt","min_Tlimit_101116S3.txt","min_Tlimit_101116S4.txt"};
 
@@ -286,8 +286,8 @@ void fall_detection_mod::set_thresholds()
             clear_thresData(min_thres);
         }
     }
-    Get_threshold("/home/rajesh/catkin_ws/src/fall_detection/src/max_Tlimit_101116S1.txt",thres_type[0]);
-    Get_threshold("/home/rajesh/catkin_ws/src/fall_detection/src/min_Tlimit_101116S1.txt",thres_type[1]);
+    Get_threshold("/home/user/catkin_ws/src/fall_detection/src/max_Tlimit_101116S1.txt",thres_type[0]);
+    Get_threshold("/home/user/catkin_ws/src/fall_detection/src/min_Tlimit_101116S1.txt",thres_type[1]);
 }
 
 // For printing vectors of Vector3d to a file
@@ -1497,7 +1497,7 @@ void fall_detection_mod::Get_footFallindD(const double &F_grad, const double &Fg
 }
 
 // Get the robot state
-void fall_detection_mod::robot_state_Callback(const custom_msg::robot_state &msg_rob_state)
+void fall_detection_mod::robot_state_Callback(const fall_custom_comm::robot_state &msg_rob_state)
 {
     robState = msg_rob_state;
     readSim = true;
@@ -2240,7 +2240,7 @@ void fall_detection_mod::Publish_data()
             std::cout<<"Total impulse applied: "<<impulse<<std::endl;
             impulse = 0.0;
         }
-        //print_falldata("/home/rajesh/catkin_ws/devel/lib/fall_detection/Fall_PredDet_09042017_KMF_tunInd.txt");
+        //print_falldata("/home/user/catkin_ws/devel/lib/fall_detection/Fall_PredDet_09042017_KMF_tunInd.txt");
         std::cout<<"Enters the fall detection module"<<std::endl;
     }
 
@@ -2251,12 +2251,12 @@ void fall_detection_mod::Publish_data()
 
         std::cout<<"Simulation paused (fall detection failure) !!!"<<std::endl;
 
-        //print_falldata("/home/rajesh/catkin_ws/devel/lib/fall_detection/Fall_PredDet_09042017_KMF_tunInd.txt");
+        //print_falldata("/home/user/catkin_ws/devel/lib/fall_detection/Fall_PredDet_09042017_KMF_tunInd.txt");
         std::cout<<"Enters the fall detection module"<<std::endl;
     }
 
     //print_MatVec("Pushing_Force_Mag.txt",Pforce_mag);
-    //print_Vec3("/home/rajesh/catkin_ws/devel/lib/fall_detection/Contact_Position.txt",con_statePos);
+    //print_Vec3("/home/user/catkin_ws/devel/lib/fall_detection/Contact_Position.txt",con_statePos);
     std::cout<<"/-------------------------------------------- end (Publish_data) ----------------------------/"<<std::endl;
 }
 
