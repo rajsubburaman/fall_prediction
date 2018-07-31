@@ -2206,7 +2206,7 @@ void fall_detection_mod::Publish_data()
         {
             fall_predict = 1;
             cfall_server();
-            //pause_Sim.call(srv);
+            pause_Sim.call(srv);
             std::cout<<"Simulation paused (fall prediction) !!!"<<std::endl;
             std::cout<<"Disturbance direction: "<<dist_dir<<std::endl;
             Pforce_mag.push_back(Pf_mag);
