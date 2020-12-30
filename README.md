@@ -4,7 +4,7 @@ fall over of humanoids across various terrains has been proposed here.
 
 ## Fall Prediction Principle
 The basic prediction principle has been inspired by the human balance sensory systems. Accordingly, the fusion of multiple sensors such as inertial measurement 
-unit and gyroscope (IMU), foot pressure sensor (FPS), joint encoders, and stereo vision sensor, which are equivalent to the humanâ€™s vestibular, proprioception, and 
+unit and gyroscope (IMU), foot pressure sensor (FPS), joint encoders, and stereo vision sensor, which are equivalent to the human’s vestibular, proprioception, and 
 vision systems are considered. For the prediction process, we first define a set of feature-based fall indicator variables (FIVs) from the different sensors, 
 introduce prediction window parameters, and the thresholds for the FIVs are extracted using those parameters for four major disturbance scenarios. Further, an 
 online threshold interpolation technique and an impulse adaptive counter limit are proposed to manage more generic disturbances. Finally, an instantaneous integer 
@@ -31,5 +31,31 @@ finally, Kalman filter based (KF) techniques, which involve the usage of multipl
      - *.msg - includes custom ros message files for ros publishers and subscribers.
 * srv/
      - *.srv - includes custom ros service files.
+* include/
+     - *.h - includes all the header files for the various class objects in src folder.
+* launch/
+     - fall_detection.launch - ros launch file to start the fall detection ros node in the ros server.
+* scripts/
+     - falldata*.rtp - various features extracted from different sensors and the fall detection results published over ros messages are stored in .rtp format
+                       to process them further.
+     - Scenario*/ - contains the fall detection simulation results collected in .rtp format for different pushing scenarios.
+     - laun.sh - bash script that allows the user to control the fall detection simulations interactively via terminal. This script in particular allows the user
+                 to control the following things:
+                 
+                  1. launch the simulator in pause mode with the chosen humanoid model.                 
+                  2. load the pushing structure in gazebo and start a ros node that can control the disturbance magnitude and location.
+                  3. launch the fall detection ros node with the options to close and relaunch it whenever required. 
+                  4. check for features extraction and tracking.
+                  5. choose the scenario for applying different disturbances.
+                  6. record the fall detection data published over ros messages in .rtp format for further processing.
+                  
+     - laun2.sh - bash script that allows the user to carry out the following things:
+                  
+                  1. launch a simulation session on gazebo with the chosen humanoid.
+                  2. load the custom made pushing mechanism at per the user chosen scenario.
+                  3. get the desired pushing force and the location at which it has to be exerted as user inputs.
+                  4. execute a range of pushing force iteratively and collect fall detection for each scenario automatically. 
+                  
+* bigman.urdf - urdf file of the humanoid model (WALK-MAN humanoid is used here).
      
-     
+       
